@@ -4,9 +4,12 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { OpenToWorkNote } from '../components/OpenToWorkNote';
 import { PageSeo } from '../components/PageSeo';
 import { AUTHOR_NAME, postOgImageUrl, postUrl } from '../constants/site';
+import { PAGE_CONTAINER } from '../constants/styles';
 import { RESUME_URL } from '../data/portfolio';
 import { BlogPost as BlogPostType } from '../types';
 import { getPostBySlug } from '../utils/blog';
+
+const MIN_HEADINGS_FOR_CONTENTS = 3;
 
 export function BlogPost() {
   const { slug } = useParams();
@@ -73,8 +76,41 @@ export function BlogPost() {
     if (src) setLightboxSrc(src);
   };
 
+  const copyWithSelection = (text: string) => {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    return copied;
+  };
+
+  const copyCode = async (button: HTMLButtonElement) => {
+    const code = (button.closest('.code-block')?.querySelector('pre')?.textContent ?? '').replace(/\n$/, '');
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    } catch {
+      copied = copyWithSelection(code);
+    }
+    button.textContent = copied ? 'Copied' : 'Copy failed';
+    window.setTimeout(() => {
+      button.textContent = 'Copy';
+    }, 1600);
+  };
+
   const handleArticleClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
+    const copyButton = target.closest<HTMLButtonElement>('.code-copy');
+    if (copyButton) {
+      void copyCode(copyButton);
+      return;
+    }
     const figure = target.closest('.mermaid-figure');
     if (figure) openDiagram(figure);
   };
@@ -90,7 +126,7 @@ export function BlogPost() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-6 pb-16">
+      <div className={`${PAGE_CONTAINER} pb-16`}>
         <p className="text-[15px] text-gray-500 dark:text-gray-400">Loading...</p>
       </div>
     );
@@ -101,7 +137,8 @@ export function BlogPost() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-6 pb-16">
+    <div className={`${PAGE_CONTAINER} pb-16`}>
+      <div className="max-w-2xl">
       <PageSeo
         title={post.title}
         description={post.description}
@@ -113,7 +150,7 @@ export function BlogPost() {
         tag={post.tag}
       />
 
-      <header className="mb-12 pb-8 border-b border-gray-100 dark:border-gray-800">
+      <header className="mb-12">
         <div className="mb-6 flex items-center justify-between gap-3">
           <a
             href={RESUME_URL}
@@ -137,59 +174,47 @@ export function BlogPost() {
           </Link>
         </div>
 
-        <h1 className="text-2xl font-medium mb-4 text-gray-900 dark:text-gray-100 leading-snug">
+        <h1 className="mb-5 font-serif text-4xl leading-[1.1] tracking-tight text-gray-900 dark:text-gray-100 sm:text-[46px]">
           {post.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-gray-500 dark:text-gray-400">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
             {post.tag}
           </span>
         </div>
+
+        {post.headings.length >= MIN_HEADINGS_FOR_CONTENTS && (
+          <nav aria-label="In this post" className="mt-9 border-l-2 border-gray-200 pl-5 dark:border-gray-800">
+            <p className="text-[12px] text-gray-500 dark:text-gray-500">In this post</p>
+            <ol className="mt-2 space-y-1.5">
+              {post.headings.map((heading) => (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    className="font-serif text-[17px] leading-snug text-gray-700 transition-colors hover:text-blue-700 dark:text-gray-300 dark:hover:text-blue-300"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
       </header>
 
-      <article className="prose max-w-none">
+      <article>
         <div
           onClick={handleArticleClick}
           onKeyDown={handleArticleKeyDown}
-          className="text-[15px] text-gray-800 dark:text-gray-300 leading-relaxed
-              [&>p]:mb-6
-              [&>h2]:text-xl [&>h2]:font-medium [&>h2]:mb-4 [&>h2]:mt-10 [&>h2]:text-gray-900 [&>h2]:dark:text-gray-100
-              [&>h3]:text-lg [&>h3]:font-medium [&>h3]:mb-3 [&>h3]:mt-8 [&>h3]:text-gray-900 [&>h3]:dark:text-gray-100
-              [&>ul]:mb-6 [&>ul]:list-disc [&>ul]:pl-6
-              [&>ol]:mb-6 [&>ol]:list-decimal [&>ol]:pl-6
-              [&>li]:mb-2
-              [&>hr]:my-10 [&>hr]:border-gray-100 [&>hr]:dark:border-gray-800
-              [&>blockquote]:border-l-4 [&>blockquote]:border-gray-200 [&>blockquote]:dark:border-gray-700 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:mb-6
-              [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_img]:my-8 [&_img]:shadow-md [&_img]:dark:shadow-gray-800
-              [&>p>img]:mx-auto [&>p>img]:block
-              [&_.mermaid-figure]:group [&_.mermaid-figure]:relative [&_.mermaid-figure]:my-8 [&_.mermaid-figure]:mx-auto [&_.mermaid-figure]:max-w-full
-              [&_.mermaid-figure]:overflow-hidden [&_.mermaid-figure]:rounded-xl [&_.mermaid-figure]:border
-              [&_.mermaid-figure]:border-gray-200 [&_.mermaid-figure]:dark:border-gray-700
-              [&_.mermaid-figure]:bg-slate-50 [&_.mermaid-figure]:dark:bg-[#1c1c1c]
-              [&_.mermaid-figure]:p-4 [&_.mermaid-figure]:sm:p-5
-              [&_.mermaid-figure]:cursor-zoom-in [&_.mermaid-figure]:outline-none
-              [&_.mermaid-figure]:transition-shadow [&_.mermaid-figure]:hover:shadow-md
-              [&_.mermaid-figure]:focus-visible:ring-2 [&_.mermaid-figure]:focus-visible:ring-blue-500/40
-              [&_.mermaid-scroll]:overflow-x-auto [&_.mermaid-scroll]:overflow-y-hidden
-              [&_.mermaid-diagram]:my-0 [&_.mermaid-diagram]:rounded-none [&_.mermaid-diagram]:shadow-none
-              [&_.mermaid-diagram]:w-full [&_.mermaid-diagram]:min-w-[40rem] [&_.mermaid-diagram]:h-auto
-              [&_.mermaid-expand-hint]:pointer-events-none [&_.mermaid-expand-hint]:absolute [&_.mermaid-expand-hint]:right-3 [&_.mermaid-expand-hint]:top-3
-              [&_.mermaid-expand-hint]:inline-flex [&_.mermaid-expand-hint]:items-center [&_.mermaid-expand-hint]:gap-1
-              [&_.mermaid-expand-hint]:rounded-full [&_.mermaid-expand-hint]:bg-white/90 [&_.mermaid-expand-hint]:dark:bg-[#2a2a2a]/90
-              [&_.mermaid-expand-hint]:px-2.5 [&_.mermaid-expand-hint]:py-1
-              [&_.mermaid-expand-hint]:text-[11px] [&_.mermaid-expand-hint]:font-medium
-              [&_.mermaid-expand-hint]:text-gray-600 [&_.mermaid-expand-hint]:dark:text-gray-300
-              [&_.mermaid-expand-hint]:opacity-0 [&_.mermaid-expand-hint]:transition-opacity
-              [&_.mermaid-figure:hover_.mermaid-expand-hint]:opacity-100
-              [&_.mermaid-figure:focus-visible_.mermaid-expand-hint]:opacity-100
-              [&>p>em]:block [&>p>em]:text-[13px] [&>p>em]:text-gray-500 [&>p>em]:dark:text-gray-400 [&>p>em]:not-italic [&>p>em]:mb-4"
+          className="post-body"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
       </article>
 
       <OpenToWorkNote className="mt-14" />
+      </div>
 
       {lightboxSrc && (
         <div

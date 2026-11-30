@@ -17,5 +17,10 @@
   ],
   "interacitve-computing-environments": [
     "/diagrams/interacitve-computing-environments/0.svg"
+  ],
+  "three-ways-chaos-tests-lie": [
+    "/diagrams/three-ways-chaos-tests-lie/0.svg",
+    "/diagrams/three-ways-chaos-tests-lie/1.svg",
+    "/diagrams/three-ways-chaos-tests-lie/2.svg"
   ]
 }

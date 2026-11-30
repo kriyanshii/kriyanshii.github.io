@@ -5,8 +5,43 @@ export const RESUME_URL =
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/kriyanshi-shah';
 export const EMAIL = 'kriyanshishah06@gmail.com';
 export const GITHUB_URL = 'https://github.com/kriyanshii';
-export const OPEN_SOURCE_SUMMARY =
-  '37 merged PRs to open-source projects, including Dagu (24 PRs: production Helm chart, queue capacity controls, step-level timeouts, CLI), Ray (4 PRs, shipped in Ray 2.54.0) and Temporal worker-controller (Helm).';
+export const MERGED_PRS_URL = 'https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged';
+export const X_URL = 'https://x.com/kriyanshii';
+
+export interface OpensourceSummaryItem {
+  project: string;
+  count: string;
+  detail: string;
+  href: string;
+}
+
+export const openSourceSummaryItems: OpensourceSummaryItem[] = [
+  {
+    project: 'Dagu',
+    count: '33 merged PRs',
+    detail:
+      '29 as author and 4 co-authored. Production Helm chart, queue capacity controls, step-level timeouts and the ps, ls and rm CLI.',
+    href: 'https://github.com/dagucloud/dagu/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged',
+  },
+  {
+    project: 'Ray',
+    count: '4 merged PRs',
+    detail: 'Shipped in Ray 2.54.0: an actor-handle kill crash, dual task error handling and a Grafana metric.',
+    href: 'https://github.com/ray-project/ray/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged',
+  },
+  {
+    project: 'Temporal',
+    count: '3 merged PRs',
+    detail: 'worker-controller Helm chart: values.schema.json generation and CI validation.',
+    href: 'https://github.com/temporalio/temporal-worker-controller/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged',
+  },
+  {
+    project: 'Dragonfly',
+    count: '1 merged PR',
+    detail: 'StatefulSet podManagementPolicy on dragonfly-operator.',
+    href: 'https://github.com/dragonflydb/dragonfly-operator/pull/607',
+  },
+];
 
 export interface TalkItem {
   title: string;
@@ -45,8 +80,8 @@ export const workItems: ProjectItem[] = [
     description: '',
     isNew: true,
     bulletPoints: [
-      'Open source: 37 merged PRs across workflow and distributed-systems projects. [Full list](https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged).',
-      'Dagu (top contributor, 24 merged PRs): production-grade Helm chart; queueing with global capacity controls for thousands of concurrent DAGs, including a fix for queue capacity on retry; queue override/clear; enqueue-from-spec API; step-level timeouts; retry with downstream steps; ps/ls/rm CLI with history purge; status-based search/filtering with real-time updates.',
+      'Open source: 40 merged PRs as author, plus 4 co-authored with the Dagu maintainer, across workflow and distributed-systems projects. [Full list](https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged).',
+      'Dagu (top contributor, 29 merged as author and 4 co-authored): production-grade Helm chart; queueing with global capacity controls for thousands of concurrent DAGs, including a fix for queue capacity on retry; queue override/clear; enqueue-from-spec API; step-level timeouts; retry with downstream steps; ps/ls/rm CLI with history purge; status-based search/filtering with real-time updates.',
       'Ray (4 merged PRs, shipped in Ray 2.54.0): fixed an actor-handle kill crash, dual task error handling, and a Grafana metric.',
       'Temporal worker-controller (3 merged PRs): Helm chart values.schema.json validation and CI improvements.',
       'Products: [Serene](https://sereneworkspace.xyz), a focus-desk web app with tasks, notes and Pro billing, built solo, with 66 users and no marketing; also Recite and Android Skill Router.',
@@ -114,7 +149,7 @@ export const projectItems: ProjectItem[] = [
     title: 'Dagu',
     date: '',
     description:
-      'Top contributor to an open-source workflow engine (24 merged PRs), including a production Helm chart, queueing with global capacity controls, step-level timeouts and CLI tools.',
+      'Top contributor to an open-source workflow engine (33 merged PRs, 29 as author), including a production Helm chart, queueing with global capacity controls, step-level timeouts and CLI tools.',
     link: 'https://dagu.sh',
   },
   {
@@ -247,6 +282,18 @@ export const talkItems: TalkItem[] = [
 
 export const opensourceHighlights: OpensourceHighlight[] = [
   {
+    project: 'Dragonfly',
+    summary: 'dragonflydb/dragonfly-operator.',
+    bullets: [
+      {
+        status: 'merged',
+        prs: [{ label: '#607', href: 'https://github.com/dragonflydb/dragonfly-operator/pull/607' }],
+        text: 'allow setting StatefulSet podManagementPolicy (Oct 2026)',
+      },
+    ],
+    links: [],
+  },
+  {
     project: 'Temporal',
     summary: 'temporalio/helm-charts and temporalio/temporal-worker-controller.',
     bullets: [
@@ -302,8 +349,23 @@ export const opensourceHighlights: OpensourceHighlight[] = [
   },
   {
     project: 'Dagu',
-    summary: 'About 28 merged PRs on dagucloud/dagu.',
+    summary: '33 merged PRs on dagucloud/dagu, 29 as author and 4 co-authored with the maintainer.',
     bullets: [
+      {
+        status: 'merged',
+        prs: [{ label: '#3157', href: 'https://github.com/dagucloud/dagu/pull/3157' }],
+        text: 'local command notification channel (Oct 2026)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#3189', href: 'https://github.com/dagucloud/dagu/pull/3189' }],
+        text: 'route loopback certificates through the cert proxy (Oct 2026)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#3190', href: 'https://github.com/dagucloud/dagu/pull/3190' }],
+        text: 'dagu dry --format json (Oct 2026)',
+      },
       {
         status: 'merged',
         join: 'and',
@@ -342,10 +404,30 @@ export const opensourceHighlights: OpensourceHighlight[] = [
         prs: [{ label: '#1613', href: 'https://github.com/dagucloud/dagu/pull/1613' }],
         text: 'production-ready Helm chart for Kubernetes (Feb 2026)',
       },
+      {
+        status: 'merged',
+        prs: [{ label: '#1457', href: 'https://github.com/dagucloud/dagu/pull/1457' }],
+        text: 'process a queue-specified job, co-authored with the maintainer (Dec 2025)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#1381', href: 'https://github.com/dagucloud/dagu/pull/1381' }],
+        text: 'allow rescheduling a DAG run, co-authored with the maintainer (Nov 2025)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#1378', href: 'https://github.com/dagucloud/dagu/pull/1378' }],
+        text: 'add --from-run-id to the start command, co-authored with the maintainer (Nov 2025)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#940', href: 'https://github.com/dagucloud/dagu/pull/940' }],
+        text: 'queue feature, co-authored with the maintainer (May 2025)',
+      },
     ],
     links: [
       {
-        label: 'All merged PRs',
+        label: 'Merged as author',
         href: 'https://github.com/dagucloud/dagu/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged',
       },
       {
@@ -372,13 +454,8 @@ export const opensourceHighlights: OpensourceHighlight[] = [
     bullets: [
       {
         status: 'merged',
-        prs: [{ label: '#59425', href: 'https://github.com/ray-project/ray/pull/59425' }],
-        text: 'fix crash when killing an actor handle from a previous session (Jan 2026)',
-      },
-      {
-        status: 'merged',
-        prs: [{ label: '#59507', href: 'https://github.com/ray-project/ray/pull/59507' }],
-        text: 'handle dual task errors with read-only args (Jan 2026)',
+        prs: [{ label: '#60481', href: 'https://github.com/ray-project/ray/pull/60481' }],
+        text: 'fix a Grafana panel metric name (Jan 2026)',
       },
       {
         status: 'merged',
@@ -387,8 +464,13 @@ export const opensourceHighlights: OpensourceHighlight[] = [
       },
       {
         status: 'merged',
-        prs: [{ label: '#60481', href: 'https://github.com/ray-project/ray/pull/60481' }],
-        text: 'fix a Grafana panel metric name (Jan 2026)',
+        prs: [{ label: '#59425', href: 'https://github.com/ray-project/ray/pull/59425' }],
+        text: 'fix crash when killing an actor handle from a previous session (Jan 2026)',
+      },
+      {
+        status: 'merged',
+        prs: [{ label: '#59507', href: 'https://github.com/ray-project/ray/pull/59507' }],
+        text: 'handle dual task errors with read-only args (Jan 2026)',
       },
     ],
     links: [],

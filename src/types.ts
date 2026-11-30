@@ -18,11 +18,17 @@ export interface ProjectItem {
   links?: ProjectLink[];
 }
 
+export interface PostHeading {
+  id: string;
+  text: string;
+}
+
 export interface BlogPost {
   slug: string;
   title: string;
   date: string;
   content: string;
+  headings: PostHeading[];
   description: string;
   tag: 'Tech' | 'Life' | 'Other';
   ogImage?: string;

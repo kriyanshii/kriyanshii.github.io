@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Moon, Sun } from 'lucide-react';
+import { PAGE_CONTAINER } from '../constants/styles';
 import { useTheme } from '../context/ThemeContext';
 
 const navLinks = [
@@ -16,32 +17,36 @@ export function Navigation() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <nav className="py-10 dark:bg-[#1a1a1a]">
-      <div className="max-w-2xl mx-auto px-6">
-        <div className="flex items-center justify-between gap-4">
+    <nav className="py-8">
+      <div className={PAGE_CONTAINER}>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <Link
             to="/"
-            className="font-serif text-xl text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            className="font-serif text-xl text-gray-900 transition-colors hover:text-blue-700 dark:text-gray-100 dark:hover:text-blue-300"
           >
             kriyanshi
           </Link>
-          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            {navLinks.map(({ to, label, match }) => (
-              <Link
-                key={to}
-                to={to}
-                className={`text-[13px] transition-colors ${
-                  match(location.pathname)
-                    ? 'text-gray-900 dark:text-gray-100'
-                    : 'text-gray-500 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-200'
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {navLinks.map(({ to, label, match }) => {
+              const active = match(location.pathname);
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`text-[13px] underline-offset-[6px] transition-colors ${
+                    active
+                      ? 'text-gray-900 underline decoration-blue-600 decoration-2 dark:text-gray-100 dark:decoration-blue-400'
+                      : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
             <button
               onClick={toggleTheme}
-              className="p-1 text-gray-500 transition-colors hover:text-gray-900 dark:hover:text-gray-200"
+              className="p-1 text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}

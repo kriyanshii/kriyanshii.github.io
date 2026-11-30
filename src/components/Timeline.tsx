@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import { BODY_TEXT, ENTRY_GRID, ENTRY_TITLE, GUTTER_TEXT } from '../constants/styles';
 import { ProjectItem } from '../types';
 
-function isExternal(href: string) {
-  return href.startsWith('http');
-}
+const VISIBLE_BULLETS = 3;
 
 function ItemLink({
   href,
@@ -14,15 +13,13 @@ function ItemLink({
   children: ReactNode;
   className?: string;
 }) {
-  if (isExternal(href)) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-        {children}
-      </a>
-    );
-  }
+  const external = href.startsWith('http');
   return (
-    <a href={href} className={className}>
+    <a
+      href={href}
+      className={className}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
       {children}
     </a>
   );
@@ -41,7 +38,7 @@ function BulletText({ text }: { text: string }) {
       <ItemLink
         key={`${href}-${match.index}`}
         href={href}
-        className="underline decoration-gray-300 underline-offset-2 transition-colors hover:text-blue-600 dark:decoration-gray-600 dark:hover:text-blue-400"
+        className="text-gray-800 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-blue-700 hover:decoration-blue-600 dark:text-gray-200 dark:decoration-gray-600 dark:hover:text-blue-300"
       >
         {label}
       </ItemLink>,
@@ -54,167 +51,80 @@ function BulletText({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 
-interface TimelineProps {
-  items: ProjectItem[];
-  title?: string;
-  badge?: ReactNode;
-  footer?: ReactNode;
-  append?: ReactNode;
-  titleLinksOnly?: boolean;
+function TimelineEntry({ item }: { item: ProjectItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
+  const bullets = item.bulletPoints ?? [];
+  const hiddenCount = bullets.length - VISIBLE_BULLETS >= 2 ? bullets.length - VISIBLE_BULLETS : 0;
+  const shownBullets = expanded || hiddenCount === 0 ? bullets : bullets.slice(0, VISIBLE_BULLETS);
+
+  return (
+    <li className={ENTRY_GRID}>
+      <div className={GUTTER_TEXT}>
+        <p>{item.date}</p>
+        {item.isNew && (
+          <p className="mt-1 inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
+            Current
+          </p>
+        )}
+      </div>
+
+      <div className="min-w-0">
+        <h3 className={ENTRY_TITLE}>
+          {item.link ? (
+            <ItemLink
+              href={item.link}
+              className="transition-colors hover:text-blue-700 dark:hover:text-blue-300"
+            >
+              {item.title}
+            </ItemLink>
+          ) : (
+            item.title
+          )}
+        </h3>
+        {item.role && <p className="mt-0.5 text-[13px] text-gray-500 dark:text-gray-500">{item.role}</p>}
+
+        {item.description && <p className={`mt-3 max-w-[62ch] ${BODY_TEXT}`}>{item.description}</p>}
+
+        {shownBullets.length > 0 && (
+          <ul id={detailsId} className="mt-3 max-w-[62ch] space-y-2">
+            {shownBullets.map((bullet) => (
+              <li key={bullet} className={`flex gap-3 ${BODY_TEXT}`}>
+                <span
+                  className="mt-[0.7em] h-px w-2.5 shrink-0 bg-gray-400 dark:bg-gray-600"
+                  aria-hidden="true"
+                />
+                <span>
+                  <BulletText text={bullet} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            className="mt-3 pl-[1.375rem] text-[13px] text-gray-500 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-blue-700 hover:decoration-blue-600 dark:text-gray-400 dark:decoration-gray-600 dark:hover:text-blue-300"
+          >
+            {expanded ? 'Show less' : `Show ${hiddenCount} more`}
+          </button>
+        )}
+      </div>
+    </li>
+  );
 }
 
-export function Timeline({ items, title, badge, footer, append, titleLinksOnly }: TimelineProps) {
+export function Timeline({ items }: { items: ProjectItem[] }) {
   return (
-    <section className="mb-12">
-      {(title || badge) && (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          {title && (
-            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-500">
-              {title}
-            </h2>
-          )}
-          {badge}
-        </div>
-      )}
-
-      <div className="relative">
-        <div className="absolute left-[4px] top-2 bottom-2 w-px bg-gray-200 dark:bg-gray-700" />
-
-        <div className="space-y-8">
-          {items.map((item) => {
-            const tech = item.stack?.length ? item.stack : undefined;
-            const statusLabel = item.isNew
-              ? item.type === 'job'
-                ? 'current'
-                : 'active'
-              : null;
-            const bullets =
-              item.type === 'project' && item.bulletPoints && item.bulletPoints.length > 2
-                ? item.bulletPoints.slice(0, 2)
-                : item.bulletPoints;
-
-            const body = (
-              <>
-                <div className="mb-1.5 flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    {statusLabel && (
-                      <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                        {statusLabel}
-                      </span>
-                    )}
-                    {titleLinksOnly && item.link ? (
-                      <h3 className="text-[15px] font-medium leading-snug">
-                        <ItemLink
-                          href={item.link}
-                          className="text-gray-900 transition-colors hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
-                        >
-                          {item.title}
-                        </ItemLink>
-                      </h3>
-                    ) : item.link && item.links?.length ? (
-                      <ItemLink
-                        href={item.link}
-                        className="text-[15px] font-medium leading-snug text-gray-900 transition-colors hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
-                      >
-                        {item.title}
-                      </ItemLink>
-                    ) : (
-                      <h3 className="text-[15px] font-medium leading-snug text-gray-900 dark:text-gray-100">
-                        {item.title}
-                      </h3>
-                    )}
-                  </div>
-                  {item.date ? (
-                    <p className="shrink-0 pt-0.5 text-xs text-gray-500 dark:text-gray-500">
-                      {item.date}
-                    </p>
-                  ) : null}
-                </div>
-
-                {item.role && (
-                  <p className="mb-2 text-[13px] text-gray-600 dark:text-gray-400">{item.role}</p>
-                )}
-
-                {tech && tech.length > 0 && (
-                  <div className="mb-2.5 flex flex-wrap gap-1.5">
-                    {tech.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded px-2 py-0.5 text-[11px] bg-gray-100 text-gray-600 dark:bg-[#252525] dark:text-blue-200/90"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {item.description && (item.type === 'job' || !bullets?.length) && (
-                  <p className="mb-2.5 text-[13px] leading-relaxed text-gray-600 dark:text-gray-400">
-                    {item.description}
-                  </p>
-                )}
-
-                {bullets && bullets.length > 0 && (
-                  <ul className="space-y-1.5">
-                    {bullets.map((bullet) => (
-                      <li
-                        key={bullet}
-                        className="flex items-start gap-2.5 text-[13px] leading-relaxed text-gray-600 dark:text-gray-400"
-                      >
-                        <span className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gray-400 dark:bg-gray-500" />
-                        <span>
-                          <BulletText text={bullet} />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {item.links && item.links.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1">
-                    {item.links.map((link) => (
-                      <ItemLink
-                        key={link.href}
-                        href={link.href}
-                        className="text-xs text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-500 dark:hover:text-blue-400"
-                      >
-                        {link.label}
-                      </ItemLink>
-                    ))}
-                  </div>
-                )}
-              </>
-            );
-
-            const wrapWholeCard = Boolean(item.link && !item.links?.length && !titleLinksOnly);
-
-            return (
-              <article key={`${item.title}-${item.date}`} className="group relative pl-7">
-                <div
-                  className={`absolute left-0 top-[8px] h-2 w-2 rounded-full border-2 bg-[#fafafa] dark:bg-[#1a1a1a] ${
-                    item.isNew
-                      ? 'border-blue-500 bg-blue-500 dark:bg-blue-500'
-                      : 'border-gray-300 dark:border-gray-600'
-                  }`}
-                />
-
-                {wrapWholeCard ? (
-                  <ItemLink
-                    href={item.link!}
-                    className="block transition-colors group-hover:[&_h3]:text-blue-600 dark:group-hover:[&_h3]:text-blue-400"
-                  >
-                    {body}
-                  </ItemLink>
-                ) : (
-                  body
-                )}
-              </article>
-            );
-          })}
-          {append}
-        </div>
-      </div>
-      {footer ? <div className="mt-6 pl-7">{footer}</div> : null}
-    </section>
+    <ol className="space-y-14">
+      {items.map((item) => (
+        <TimelineEntry key={`${item.title}-${item.date}`} item={item} />
+      ))}
+    </ol>
   );
 }

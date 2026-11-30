@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { OpenToWorkNote } from '../components/OpenToWorkNote';
+import { PageHeader } from '../components/PageHeader';
 import { PageSeo } from '../components/PageSeo';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../constants/site';
-import { RESUME_URL } from '../data/portfolio';
+import { BODY_TEXT, ENTRY_GRID, GUTTER_TEXT, PAGE_CONTAINER } from '../constants/styles';
 import { BlogPost } from '../types';
 import { getAllPosts } from '../utils/blog';
 
@@ -51,16 +51,16 @@ export function Blog() {
   const getTagStyles = (tag: 'Tech' | 'Life' | 'Other'): string => {
     switch (tag) {
       case 'Tech':
-        return 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
+        return 'text-blue-700 dark:text-blue-300';
       case 'Life':
-        return 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300';
+        return 'text-emerald-700 dark:text-emerald-300';
       case 'Other':
-        return 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300';
+        return 'text-purple-700 dark:text-purple-300';
     }
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-6 pb-20">
+    <div className={`${PAGE_CONTAINER} pb-24`}>
       <PageSeo
         title="Blog"
         description="Thoughts and insights on software development, backend engineering, distributed systems, and interactive computing."
@@ -68,71 +68,47 @@ export function Blog() {
         ogImage={DEFAULT_OG_IMAGE}
       />
 
-      <header className="mb-16">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-medium dark:text-white">Blog</h1>
-          <a
-            href={RESUME_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-medium text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/60"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Open to work
-            <ArrowUpRight size={11} className="opacity-70" />
-          </a>
-        </div>
-        <p className="text-[15px] leading-relaxed text-gray-800 dark:text-gray-300">
-          Thoughts and insights on software development and backend engineering.
-        </p>
-      </header>
+      <PageHeader
+        title="Blog"
+        intro="Thoughts and insights on software development and backend engineering."
+      />
 
-      <div className="divide-y divide-gray-100 dark:divide-gray-800">
-        {blogPosts.map((post) => (
-          <article 
-            key={post.slug} 
-            className={`py-6 first:pt-0 last:pb-0 group ${
-              visitedPosts.has(post.slug) ? 'opacity-75' : ''
-            }`}
-          >
-            <Link 
-              to={`/blog/${post.slug}`}
-              onClick={() => handlePostClick(post.slug)}
-              className="block group-hover:bg-white dark:group-hover:bg-[#242424] group-hover:shadow-sm rounded-lg transition-all p-4 -m-4"
-            >
-              <div className="flex flex-col gap-2">
-                <span 
-                  className={`inline-flex items-center self-start px-2.5 py-0.5 rounded-full text-xs font-medium ${getTagStyles(post.tag)}`}
-                >
-                  {post.tag}
-                </span>
-                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
-                  <h2 className={`text-[15px] font-medium transition-colors ${
-                    visitedPosts.has(post.slug) 
-                      ? 'text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-200' 
-                      : 'dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400'
-                  }`}>
+      <ul className="space-y-12">
+        {blogPosts.map((post) => {
+          const visited = visitedPosts.has(post.slug);
+          return (
+            <li key={post.slug}>
+              <Link
+                to={`/blog/${post.slug}`}
+                onClick={() => handlePostClick(post.slug)}
+                className={`group ${ENTRY_GRID}`}
+              >
+                <div className={GUTTER_TEXT}>
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  <p className={getTagStyles(post.tag)}>{post.tag}</p>
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    className={`font-serif text-[21px] leading-snug transition-colors group-hover:text-blue-700 dark:group-hover:text-blue-300 ${
+                      visited ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100'
+                    }`}
+                  >
                     {post.title}
                     {post.isNew && (
-                      <span className="ml-2 inline-block px-2 py-0.5 text-[11px] font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full leading-none">
-                        NEW
+                      <span className="ml-3 align-middle font-sans text-xs text-blue-700 dark:text-blue-300">
+                        New
                       </span>
                     )}
                   </h2>
-                  <time className="text-sm text-gray-500 dark:text-gray-400 shrink-0">
-                    {formatDate(post.date)}
-                  </time>
+                  <p className={`mt-1.5 max-w-[62ch] ${BODY_TEXT}`}>{post.description}</p>
                 </div>
-                <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed">
-                  {post.description}
-                </p>
-              </div>
-            </Link>
-          </article>
-        ))}
-      </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
 
-      <OpenToWorkNote className="mt-14" />
+      <OpenToWorkNote className="mt-20" />
     </div>
   );
 }

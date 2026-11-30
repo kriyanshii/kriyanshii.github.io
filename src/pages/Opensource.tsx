@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader } from '../components/PageHeader';
 import { PageSeo } from '../components/PageSeo';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../constants/site';
+import { BODY_TEXT, ENTRY_GRID, PAGE_CONTAINER, QUIET_LINK } from '../constants/styles';
 import { opensourceHighlights, type OpensourcePr } from '../data/portfolio';
 
 function prSeparator(count: number, index: number, join: 'and' | 'comma' = 'comma') {
@@ -22,7 +24,7 @@ function PullRequestLinks({ prs, join }: { prs: OpensourcePr[]; join?: 'and' | '
         href={pr.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-600 dark:text-blue-400 hover:underline underline-offset-2"
+        className="text-blue-700 underline decoration-blue-200 underline-offset-4 transition-colors hover:decoration-blue-600 dark:text-blue-300 dark:decoration-blue-900 dark:hover:decoration-blue-400"
       >
         {pr.label}
       </a>,
@@ -34,60 +36,45 @@ function PullRequestLinks({ prs, join }: { prs: OpensourcePr[]; join?: 'and' | '
 
 export function Opensource() {
   return (
-    <div className="max-w-2xl mx-auto px-6">
+    <div className={`${PAGE_CONTAINER} pb-24`}>
       <PageSeo
         title="Open Source"
-        description="Merged pull requests across Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
+        description="Merged pull requests across Dragonfly, Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
         canonical={`${SITE_URL}/opensource`}
         ogImage={DEFAULT_OG_IMAGE}
       />
 
-      <header className="mb-16">
-        <h1 className="text-2xl font-medium mb-4 dark:text-white">Open Source</h1>
-        <p className="text-[15px] leading-relaxed text-gray-800 dark:text-gray-300">
-          Merged pull requests, newest first.
-        </p>
-      </header>
+      <PageHeader title="Open source" intro="Merged pull requests, newest first." />
 
-      <div className="space-y-6">
+      <div className="space-y-20">
         {opensourceHighlights.map((item) => (
-          <article
-            key={item.project}
-            className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-md transition-shadow"
-          >
-            <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">{item.project}</h2>
-            <p className="text-[15px] text-gray-700 dark:text-gray-300 mb-4">{item.summary}</p>
+          <section key={item.project}>
+            <h2 className="font-serif text-[28px] leading-tight text-gray-900 dark:text-gray-100">
+              {item.project}
+            </h2>
+            <p className="mt-1 text-[13px] text-gray-500 dark:text-gray-500">{item.summary}</p>
+
             {item.bullets && item.bullets.length > 0 && (
-              <ul className="mb-4 space-y-3">
+              <ul className="mt-6 space-y-4">
                 {item.bullets.map((bullet) => (
-                  <li
-                    key={bullet.prs.map((pr) => pr.href).join(' ')}
-                    className="text-[15px] leading-relaxed text-gray-700 dark:text-gray-300"
-                  >
-                    <span
-                      className={`mr-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide ${
-                        bullet.status === 'open'
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
-                          : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
-                      }`}
-                    >
-                      {bullet.status === 'open' ? 'Open' : 'Merged'}
-                    </span>
-                    <PullRequestLinks prs={bullet.prs} join={bullet.join} />
-                    <span> - {bullet.text}</span>
+                  <li key={bullet.prs.map((pr) => pr.href).join(' ')} className={ENTRY_GRID}>
+                    <p className="text-[13px] leading-relaxed">
+                      <PullRequestLinks prs={bullet.prs} join={bullet.join} />
+                      {bullet.status === 'open' && (
+                        <span className="ml-2 text-xs text-amber-700 dark:text-amber-300">Open</span>
+                      )}
+                    </p>
+                    <p className={BODY_TEXT}>{bullet.text}</p>
                   </li>
                 ))}
               </ul>
             )}
+
             {item.links.length > 0 && (
-              <div className="flex flex-wrap gap-4">
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
                 {item.links.map((link) =>
                   link.href.startsWith('/') ? (
-                    <Link
-                      key={link.href}
-                      to={link.href}
-                      className="text-sm text-blue-600 dark:text-blue-400 hover:underline underline-offset-2"
-                    >
+                    <Link key={link.href} to={link.href} className={QUIET_LINK}>
                       {link.label}
                     </Link>
                   ) : (
@@ -96,7 +83,7 @@ export function Opensource() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 dark:text-blue-400 hover:underline underline-offset-2"
+                      className={QUIET_LINK}
                     >
                       {link.label}
                     </a>
@@ -104,7 +91,7 @@ export function Opensource() {
                 )}
               </div>
             )}
-          </article>
+          </section>
         ))}
       </div>
     </div>
