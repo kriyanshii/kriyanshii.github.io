@@ -213,7 +213,11 @@
   }
 
   .mermaid-diagram {
-    @apply mx-auto block h-auto w-full;
+    display: block;
+    width: auto;
+    max-width: min(calc(100vw - 5rem), 60rem);
+    height: auto;
+    margin-inline: auto;
   }
 
   .mermaid-expand-hint {
@@ -225,18 +229,13 @@
     @apply opacity-100;
   }
 
-  /* Diagrams are drawn far wider than the text measure; let them leave the column so labels stay legible. */
+  /* Card hugs the drawing. Wide charts can leave the column; nothing is scaled up past its natural size. */
   @media (min-width: 1024px) {
     .post-body > .mermaid-figure {
-      left: 50%;
-      width: min(calc(100vw - 5rem), 60rem);
+      width: max-content;
+      max-width: min(calc(100vw - 5rem), 60rem);
+      margin-left: 50%;
       transform: translateX(-50%);
-    }
-  }
-
-  @media (max-width: 639px) {
-    .mermaid-diagram {
-      min-width: 34rem;
     }
   }
 

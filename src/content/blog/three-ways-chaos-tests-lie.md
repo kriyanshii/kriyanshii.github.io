@@ -62,7 +62,7 @@ On the 50-seed soak, seed 9 missed post-recovery liveness (`eventually_available
 A 30-second schedule can kill a process or cut a link, Porcupine can pass every seed, and CI can turn green simply because the fault landed between requests. It can also fire on a no-op (such as `isolate_client` when no client proxy is configured, or `partition_halves` on a single node), or overlap traffic only during the recovery `heal_all`. That heal always runs while workers are still in flight, so counting it would make every run look "covered."
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 280, "htmlLabels": true}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 220, "htmlLabels": true, "padding": 6, "nodeSpacing": 24, "rankSpacing": 22, "diagramPadding": 4}}}%%
 flowchart TD
     A[Trial runs under nemesis] --> B{Porcupine linearizable?}
     B -- No --> F1["FAIL:<br/>NONLINEARIZABLE"]
