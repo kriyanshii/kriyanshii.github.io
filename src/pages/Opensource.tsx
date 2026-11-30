@@ -37,7 +37,7 @@ export function Opensource() {
     <div className="max-w-2xl mx-auto px-6">
       <PageSeo
         title="Open Source"
-        description="Merged pull requests across Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
+        description="Merged pull requests across Dragonfly, Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
         canonical={`${SITE_URL}/opensource`}
         ogImage={DEFAULT_OG_IMAGE}
       />
