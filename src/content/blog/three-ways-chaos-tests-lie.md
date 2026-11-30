@@ -62,11 +62,12 @@ On the 50-seed soak, seed 9 missed post-recovery liveness (`eventually_available
 A 30-second schedule can kill a process or cut a link, Porcupine can pass every seed, and CI can turn green simply because the fault landed between requests. It can also fire on a no-op (such as `isolate_client` when no client proxy is configured, or `partition_halves` on a single node), or overlap traffic only during the recovery `heal_all`. That heal always runs while workers are still in flight, so counting it would make every run look "covered."
 
 ```mermaid
-flowchart LR
-    A[Trial Runs Under Nemesis] --> B{Porcupine Linearizable?}
-    B -- No --> F1[FAIL: NONLINEARIZABLE]
-    B -- Yes --> C{Did a real fault overlap<br/>an in-flight op across -n seeds?}
-    C -- "No (0 hits / only no-ops or heal_all)" --> F2[FAIL: UNMET_SOMETIMES<br/>Prevents vacuously green CI]
+%%{init: {"flowchart": {"wrappingWidth": 280, "htmlLabels": true}}}%%
+flowchart TD
+    A[Trial runs under nemesis] --> B{Porcupine linearizable?}
+    B -- No --> F1["FAIL:<br/>NONLINEARIZABLE"]
+    B -- Yes --> C{Real fault overlapped<br/>an in-flight op?}
+    C -- "No (0 hits / no-ops only)" --> F2["FAIL: UNMET_SOMETIMES<br/>Catches vacuous CI"]
     C -- "Yes (>= min_hits)" --> P[PASS]
 ```
 
