@@ -1,0 +1,34 @@
+# Kriyanshi Shah
+
+> Independent software engineer building backend and platform systems. Previously at Matrix Business, Cloudraft and ISRO's Space Applications Centre. Open-source contributor to Dagu, Ray, Temporal and Dragonfly. Open to backend, Go and platform roles. Also published as Kriyanshi.
+
+Current open-source counts, as of November 2026: 40 merged pull requests as author, plus 4 co-authored with the Dagu maintainer. Dagu 33 (29 as author and 4 co-authored), Ray 4 (shipped in Ray 2.54.0), Temporal worker-controller 3, Dragonfly operator 1. The January 2026 post "Open Source Contributions to Dagu" reports 20 merged pull requests and is a snapshot of that date, not the current total.
+
+## Canonical pages
+
+- [Home](https://kriyanshii.github.io/): Bio, current role, experience, open-source counts, projects and talks.
+- [Open source](https://kriyanshii.github.io/opensource): Merged pull requests by project.
+- [Projects](https://kriyanshii.github.io/projects): Serene, Dagu, MapReduce, VisionBoardIt, Recite and Android Skill Router.
+- [Talks](https://kriyanshii.github.io/talks): IndiaFOSS 2026 and the 2025 open-science talk.
+- [Resume](https://kriyanshii.github.io/resume): Resume page, with the PDF linked from the homepage.
+- [Blog](https://kriyanshii.github.io/blog): Technical writing, newest first.
+
+## Writing
+
+- [Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)](https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie): 2026-11-30. Failure modes found while building fuss, a zero-root L4 chaos runner, against etcd, rqlite, hraftd and nats-server.
+- [How we built enqueue, retry, and dedup in a Go DAG scheduler](https://kriyanshii.github.io/blog/enqueue-retry-dedup): 2026-08-12. Capacity-aware queues, exit-code retries and reproducible runs in Dagu.
+- [From "Play My Workout Playlist" to a Real Android Tap Plan](https://kriyanshii.github.io/blog/android-skill-router): 2026-06-16. A 3B on-device model that turns phone requests into replayable UI automation.
+- [What Air-Gapped Systems Taught Me About Software Supply-Chain Trust](https://kriyanshii.github.io/blog/airgapped-supply-chain-trust): 2026-05-20. JupyterHub environments at ISRO, source builds and reproducible scientific computing.
+- [Open Source Contributions to Dagu](https://kriyanshii.github.io/blog/open-source-contributions): 2026-01-26 snapshot. Says 20 merged pull requests. Use the homepage for the current count.
+- [Using SSH Executor in Dagu](https://kriyanshii.github.io/blog/blog-ssh-executor): 2025-11-02.
+- [Understanding Partial Success in DAG Systems](https://kriyanshii.github.io/blog/partial-success): 2025-09-28.
+- [Interactive Computing Environments](https://kriyanshii.github.io/blog/interacitve-computing-environments): 2025-09-23. JupyterHub and Mercury for open science.
+
+## Identity
+
+- [GitHub](https://github.com/kriyanshii)
+- [LinkedIn](https://www.linkedin.com/in/kriyanshi-shah)
+- [X](https://x.com/kriyanshii)
+- [Email](mailto:kriyanshishah06@gmail.com)
+- [fuss](https://github.com/kriyanshii/fuss)
+- [Dagu pull requests](https://github.com/dagucloud/dagu/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged)
