@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them) | Kriyanshi</title>
+    <meta name="description" content="Most distributed-systems CI tests either fail for boring harness reasons, or pass while the fault never actually touched a request." />
+    <link rel="canonical" href="https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie" />
+    <meta property="og:title" content="Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)" />
+    <meta property="og:description" content="Most distributed-systems CI tests either fail for boring harness reasons, or pass while the fault never actually touched a request." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://kriyanshii.github.io/og/three-ways-chaos-tests-lie.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)" />
+    <meta name="twitter:description" content="Most distributed-systems CI tests either fail for boring harness reasons, or pass while the fault never actually touched a request." />
+    <meta name="twitter:image" content="https://kriyanshii.github.io/og/three-ways-chaos-tests-lie.png" />
+    <meta property="article:published_time" content="2026-11-30" />
+    <meta property="article:section" content="Tech" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)","description":"Most distributed-systems CI tests either fail for boring harness reasons, or pass while the fault never actually touched a request.","url":"https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://kriyanshii.github.io/og/three-ways-chaos-tests-lie.png","author":{"@type":"Person","name":"Kriyanshi","url":"https://kriyanshii.github.io"},"publisher":{"@type":"Person","name":"Kriyanshi","url":"https://kriyanshii.github.io"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie"}}</script>
+<meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" sizes="32x32" href="/assets/favicon-Te9WZvHs.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+    
+    
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="6487df11-3901-40bc-bbfd-f93f7cfcb4a3"></script>
+    <script type="module" crossorigin src="/assets/index-DdCCYqwX.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BMGy3gF3.css">
+    <style>
+      .static-blog { max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: system-ui, sans-serif; line-height: 1.7; color: #374151; }
+      .static-blog h1 { font-size: 1.875rem; font-weight: 500; margin-bottom: 1.5rem; color: #111827; }
+      .static-blog h2 { font-size: 1.25rem; font-weight: 500; margin: 2rem 0 1rem; color: #111827; }
+      .static-blog p { margin-bottom: 1.25rem; }
+      .static-blog a { color: #2563eb; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(147, 197, 253, 0.8); text-underline-offset: 3px; }
+      .static-blog figcaption { font-size: 0.875rem; color: #6b7280; margin: 0.5rem 0 1.5rem; font-style: italic; }
+      .static-blog .mermaid-figure { margin: 1.5rem 0; padding: 1rem; background: #f9fafb; border-radius: 0.5rem; }
+      .static-blog .mermaid-diagram { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <main class="static-blog">
+        
+        <article>
+          <h1>Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)</h1>
+          <p><time datetime="2026-11-30">2026-11-30</time> · Tech</p>
+          <p>Most distributed-systems CI tests either fail for boring harness reasons, or pass while the fault never actually touched a request.</p>
+<p>While building <a href="https://github.com/kriyanshii/fuss"><code>fuss</code></a> (a zero-root L4 chaos runner with a <a href="https://github.com/anishathalye/porcupine">Porcupine</a> linearizability checker) and running it against unmodified <code>etcd</code>, <code>rqlite</code>, <code>hraftd</code>, and <code>nats-server</code>, the same three lies kept showing up. Each one fakes a green or red result, and each one can be caught automatically in the harness.</p>
+<h2>1. HTTP 200 with an error body looks like a successful write</h2>
+<p><a href="https://rqlite.io/docs/api/api/"><code>rqlite</code></a> returns <strong>HTTP 200 OK</strong> even when a Raft write fails, and puts the error in two different JSON locations:</p>
+<ul>
+<li><strong>SQLite statement error</strong> at <code>results.0.error</code>: <code>{&quot;results&quot;:[{&quot;error&quot;:&quot;no such table: missing&quot;}]}</code></li>
+<li><strong>Raft / node error</strong> at top-level <code>error</code>: <code>{&quot;results&quot;:[],&quot;error&quot;:&quot;leadership lost while committing log&quot;}</code></li>
+</ul>
+<p>Our first stress config only checked <code>results.0.error</code>. On the first 10-seed run of <code>rqlited</code> v10.7.4 at <code>level=strong</code>, a <code>put</code> that lost leadership mid-commit returned HTTP 200 with a top-level <code>error</code> and was mistakenly recorded as <code>ok</code>. In this run it never committed, so when the next completed <code>get</code> returned the real latest value (<code>v1-29</code>), Porcupine flagged the history as <code>NONLINEARIZABLE</code>. Four of the ten seeds came back <code>NONLINEARIZABLE</code>. On another seed, a restarting node still opening its store returned HTTP 200 with an empty <code>results</code> array, which the client recorded as an <code>ok</code> read of a missing key.</p>
+<p>Our harness lied, not <code>rqlite</code>.</p>
+<figure class="mermaid-figure"><img src="/diagrams/three-ways-chaos-tests-lie/0.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p><strong>The fix:</strong> Check every error path and map ambiguous Raft commit failures to <strong>indeterminate (<code>info</code>)</strong>. In this run the write never committed, but in Raft <code>&quot;leadership lost while committing log&quot;</code> means the entry <em>might</em> still commit under the next leader. The client cannot know which happened, so it should be recorded as unknown:</p>
+<pre><code class="language-yaml">put:
+  error_from: [error, results.0.error]
+  info_on_error_contains: [&quot;leadership lost&quot;]
+get:
+  error_from: [error, results.0.error]
+</code></pre>
+<p>Any present error at those paths becomes <code>fail</code> (like <code>&quot;not ready&quot;</code>), while a matching substring becomes <code>info</code> (Porcupine keeps it open-ended through the end of the history, just like transport timeouts).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><code>rqlited</code> v10.7.4 (<code>level=strong</code>) Run</th>
+<th style="text-align:left">Result</th>
+<th style="text-align:left"><code>porcupine</code></th>
+<th style="text-align:left">Acknowledged Ops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">10 seeds (<code>error_from: results.0.error</code>)</td>
+<td style="text-align:left">6 <code>PASS</code>, 4 <code>NONLINEARIZABLE</code></td>
+<td style="text-align:left">passed 6/10</td>
+<td style="text-align:left">3,613</td>
+</tr>
+<tr>
+<td style="text-align:left">10 seeds (<code>error_from: [error, results.0.error]</code> + <code>info</code>)</td>
+<td style="text-align:left">10 <code>PASS</code></td>
+<td style="text-align:left">passed 10/10</td>
+<td style="text-align:left">3,650</td>
+</tr>
+<tr>
+<td style="text-align:left">50-seed soak (same config)</td>
+<td style="text-align:left">49 <code>PASS</code>, 1 <code>UNAVAILABLE</code> (seed 9)</td>
+<td style="text-align:left">passed 50/50</td>
+<td style="text-align:left">18,531</td>
+</tr>
+</tbody>
+</table>
+<p>On the 50-seed soak, seed 9 missed post-recovery liveness (<code>eventually_available</code>), while linearizability held on all 50 seeds.</p>
+<h2>2. A passing checker can mean the fault missed the traffic</h2>
+<p>A 30-second schedule can kill a process or cut a link, Porcupine can pass every seed, and CI can turn green simply because the fault landed between requests. It can also fire on a no-op (such as <code>isolate_client</code> when no client proxy is configured, or <code>partition_halves</code> on a single node), or overlap traffic only during the recovery <code>heal_all</code>. That heal always runs while workers are still in flight, so counting it would make every run look “covered.”</p>
+<figure class="mermaid-figure"><img src="/diagrams/three-ways-chaos-tests-lie/1.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p><code>fuss</code>’s own <code>repkv</code> HTTP test hit the empty-window version of this: <code>quiet_period</code> was <code>450ms</code> while the client timeout was <code>500ms</code>. Under <code>go test</code> load, the recovery window recorded zero <code>ok</code> calls and healthy seeds came back <code>UNAVAILABLE</code>. Raising <code>quiet_period</code> to <code>2s</code> (comfortably past the timeout) let in-flight workers finish and record <code>ok</code> calls before the liveness check ran.</p>
+<p><strong>The fix:</strong> Track coverage as <code>SOMETIMES</code> properties across <code>-n</code> trials: <code>fault_during_inflight</code> (excluding <code>heal_all</code> and no-ops), <code>info_ops_observed</code>, and <code>fault_action_fired</code> for named actions like <code>isolate_node</code>. If any declared <code>SOMETIMES</code> property finishes with <code>0</code> hits across <code>-n</code> runs, <code>fuss</code> prints <code>UNMET_SOMETIMES</code> and exits <code>1</code>. Porcupine tells you the recorded history was linearizable; <code>SOMETIMES</code> proves the fault actually met a request.</p>
+<h2>3. A blackhole that resumes the same socket is a different network</h2>
+<p>A clean connection reset (<code>ModeReset</code>) hands the target an immediate <code>EOF</code>/<code>ECONNRESET</code>. Distributed systems often recover from that faster than they do from a silent drop. <code>ModeBlackhole</code> keeps the TCP socket open, discards payload bytes, and forces the peer to hang until its own read deadline (the sender’s <code>Write</code> returns because the proxy already read the chunk).</p>
+<p>Our first <code>Heal</code> implementation left that open socket alive and simply resumed forwarding bytes. That creates a network that does not exist in TCP: real TCP retransmits dropped segments and never delivers byte 10,001 after silently deleting bytes 1 to 10,000 on the same stream. Resuming a blackholed socket spliced the middle out of a length-prefixed Raft/HTTP2 frame, causing the receiver to parse mid-frame garbage as the next message.</p>
+<figure class="mermaid-figure"><img src="/diagrams/three-ways-chaos-tests-lie/2.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p>On <code>etcd</code> v3.7.4 (seed 1), both <code>etcd-serializable.yaml</code> and <code>etcd-linearizable.yaml</code> came back <code>UNKNOWN</code> (<code>nodes_not_ready</code>). Node 2 exited with status <code>2</code>, and <code>target.log</code> showed the crash:</p>
+<pre><code class="language-text">panic: index, 54, is out of range [1] in raft.(*raftLog).maybeAppend (from handleAppendEntries)
+</code></pre>
+<p><strong>The fix:</strong> Track whether an active connection discarded bytes while in <code>ModeBlackhole</code>. When <code>Heal</code> leaves <code>ModeBlackhole</code>, close every dirty connection so recovery must dial a fresh TCP stream (idle sockets that never discarded bytes stay open). <code>TestBlackholeHealClosesDirtyConn</code> enforces that contract.</p>
+<p>After that fix, seed 1 ran cleanly with zero panics: <code>etcd-serializable.yaml</code> scored <code>NONLINEARIZABLE</code> (etcd’s documented stale serializable range) and <code>etcd-linearizable.yaml</code> scored <code>PASS</code>.</p>
+<h2>Try it</h2>
+<p>Full setup is in <a href="https://github.com/kriyanshii/fuss/blob/v0.2.2/docs/quickstart.md">docs/quickstart.md</a> (<a href="https://github.com/kriyanshii/fuss/releases/tag/v0.2.2"><code>v0.2.2</code> release</a>):</p>
+<pre><code class="language-bash">go install github.com/kriyanshii/fuss@v0.2.2
+</code></pre>
+<p>From a clone of the repo (with the example binaries built), run any scenario and inspect <code>summary.txt</code> and <code>porcupine.html</code> in the saved failure bundle:</p>
+<pre><code class="language-bash">fuss -target-config=examples/rqlite/rqlite-stress.yaml -n=10 -seed=1 -save-failed-bundle ./runs -json
+fuss -target-config=examples/etcd/etcd-linearizable.yaml -n=1 -seed=1 -save-bundle ./runs -json
+fuss -target-config=examples/repkv/repkv-bug.yaml -target=./examples/repkv/repkv -n=10 -seed=1 -json
+</code></pre>
+<p>Verdicts in the JSON output are computed directly from the recorded operation history.</p>
+
+        </article>
+        <p><a href="https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie">Open interactive version</a></p>
+      </main>
+    </noscript>
+    <noscript>
+      <main style="max-width:42rem;margin:2rem auto;padding:0 1.5rem;font-family:system-ui,sans-serif;line-height:1.6;color:#333">
+        <h1>Kriyanshi</h1>
+        <p>Open to work. <a href="https://drive.google.com/file/d/1jd2R2RyD9PpCPsIayLTL5Pi15gEE8YB6/view?usp=sharing">Resume</a> · <a href="mailto:kriyanshishah06@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/kriyanshi-shah">LinkedIn</a></p>
+        <p>Independent software engineer building backend and platform systems. Previously at Matrix Business and ISRO's Space Applications Centre (satellite data pipelines, JupyterHub platforms, workflow infrastructure). Open-source contributor to Dagu, Ray and Temporal. Open to backend, Go and platform roles.</p>
+        <p><strong>Work:</strong> Independent Software Engineer (Aug 2026-present, Remote). <a href="https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged">40 merged PRs</a> as author, plus 4 co-authored with the Dagu maintainer, including Dagu (29 as author), Ray (4, shipped in Ray 2.54.0), Temporal worker-controller (3) and Dragonfly operator (1). Products: <a href="https://sereneworkspace.xyz">Serene</a>, Recite and Android Skill Router. Talk: <a href="https://fossunited.org/c/indiafoss/2026/cfp/8ne6l7qetc">Escaping Cron Hell: Building and Contributing to Dagu</a>, IndiaFOSS 2026. Matrix Business (until Aug 2026, BGV platform) · Cloudraft (Jan-Mar 2026) · Space Applications Centre, ISRO (Sep 2023-Dec 2025)</p>
+        <p><strong>Open source:</strong> <a href="https://github.com/kriyanshii">40 merged PRs as author, plus 4 co-authored with the Dagu maintainer, including Dagu (29 as author: production Helm chart, queue capacity controls, step-level timeouts, CLI), Ray (4 PRs, shipped in Ray 2.54.0), Temporal worker-controller (Helm) and Dragonfly operator.</a></p>
+        <p><strong>Talks:</strong> <a href="https://fossunited.org/c/indiafoss/2026/cfp/8ne6l7qetc">Escaping Cron Hell: Building and Contributing to Dagu</a> (IndiaFOSS 2026) · <a href="https://youtu.be/6o_XY5jBchY">Interactive Computing Environments for Open Science</a> (2025, JupyterHub and Mercury)</p>
+        <p><strong>Projects:</strong> <a href="https://sereneworkspace.xyz/">Serene</a> · <a href="https://github.com/kriyanshii/mit-6.5840">MapReduce, MIT 6.5840</a> · <a href="https://huggingface.co/spaces/build-small-hackathon/android-skill-router">Android Skill Router</a> · <a href="https://www.recite.online/">Recite</a> · <a href="https://github.com/kriyanshii/shell-go">Shell</a> · <a href="https://github.com/kriyanshii/grep-go">Grep</a> · <a href="https://visionboardit.art/">VisionBoardIt</a> · <a href="https://github.com/kriyanshii/wordle">Wordle</a> · <a href="https://github.com/kriyanshii/bubble-burst">Bubble Burst</a> · <a href="https://github.com/kriyanshii/rock-paper-scissors">Rock Paper Scissors</a> · <a href="https://github.com/kriyanshii">more on GitHub</a></p>
+        <p><strong>Links:</strong> <a href="https://github.com/kriyanshii">GitHub</a> · <a href="https://x.com/kriyanshii">X</a> · <a href="https://drive.google.com/file/d/1jd2R2RyD9PpCPsIayLTL5Pi15gEE8YB6/view?usp=sharing">Resume</a> · <a href="https://www.linkedin.com/in/kriyanshi-shah">LinkedIn</a></p>
+        <p><a href="/blog">Blog</a> — Thoughts on software development and backend engineering.</p>
+        <p><em>This site uses JavaScript for the full experience. Enable JS or visit the links above.</em></p>
+      </main>
+    </noscript>
+    <div id="root"></div>
+    <script>
+      (function (l) {
+        if (l.search && l.search.startsWith('?/')) {
+          var decoded = l.search
+            .slice(2)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, '/' + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
+  </body>
+</html>
