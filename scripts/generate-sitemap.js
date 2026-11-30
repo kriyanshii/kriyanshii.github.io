@@ -43,6 +43,7 @@ function buildSitemap() {
     { loc: '/resume', priority: '0.8', changefreq: 'monthly', lastmod: today },
     { loc: '/talks', priority: '0.8', changefreq: 'monthly', lastmod: today },
     { loc: '/opensource', priority: '0.8', changefreq: 'monthly', lastmod: today },
+    { loc: '/llms.txt', priority: '0.3', changefreq: 'monthly', lastmod: today },
     ...posts.map((post) => ({
       loc: `/blog/${post.slug}`,
       priority: '0.8',

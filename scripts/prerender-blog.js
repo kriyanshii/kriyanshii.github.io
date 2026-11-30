@@ -38,13 +38,17 @@ function buildArticleJsonLd(post, url, image) {
     image,
     author: {
       '@type': 'Person',
-      name: AUTHOR_NAME,
-      url: SITE_URL,
+      '@id': `${SITE_URL}/#person`,
+      name: 'Kriyanshi Shah',
+      alternateName: AUTHOR_NAME,
+      url: `${SITE_URL}/`,
     },
     publisher: {
       '@type': 'Person',
-      name: AUTHOR_NAME,
-      url: SITE_URL,
+      '@id': `${SITE_URL}/#person`,
+      name: 'Kriyanshi Shah',
+      alternateName: AUTHOR_NAME,
+      url: `${SITE_URL}/`,
     },
     articleSection: post.tag,
     mainEntityOfPage: {
@@ -103,6 +107,15 @@ function extractHeadAssets(indexHtml) {
 }
 
 function buildStaticPage({ headAssets, bodyAssets, pageMeta, mainContent }) {
+  if (!bodyAssets.includes('id="crawler-content"')) {
+    throw new Error('dist/index.html is missing #crawler-content');
+  }
+
+  const staticMain = `<main id="crawler-content" class="static-blog">
+        ${mainContent}
+      </main>`;
+  const body = bodyAssets.replace(/<main id="crawler-content"[\s\S]*?<\/main>/, staticMain);
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -121,12 +134,7 @@ ${headAssets}
     </style>
   </head>
   <body>
-    <noscript>
-      <main class="static-blog">
-        ${mainContent}
-      </main>
-    </noscript>
-    ${bodyAssets}
+    ${body}
   </body>
 </html>`;
 }
@@ -209,7 +217,6 @@ function prerenderBlog() {
   });
 
   const blogListContent = `
-        <main class="static-blog">
           <h1>Blog</h1>
           <ul>
             ${posts
@@ -218,8 +225,7 @@ function prerenderBlog() {
                   `<li><a href="${SITE_URL}/blog/${post.slug}">${escapeHtml(post.title)}</a> <span>(${post.date})</span></li>`
               )
               .join('\n            ')}
-          </ul>
-        </main>`;
+          </ul>`;
 
   const blogIndexHtml = buildStaticPage({
     headAssets,

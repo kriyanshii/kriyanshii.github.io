@@ -37,12 +37,16 @@ export function buildArticleJsonLd(article: ArticleJsonLd): Record<string, unkno
     image: article.image,
     author: {
       '@type': 'Person',
-      name: AUTHOR_NAME,
+      '@id': `${absoluteUrl('/')}#person`,
+      name: 'Kriyanshi Shah',
+      alternateName: AUTHOR_NAME,
       url: absoluteUrl('/'),
     },
     publisher: {
       '@type': 'Person',
-      name: AUTHOR_NAME,
+      '@id': `${absoluteUrl('/')}#person`,
+      name: 'Kriyanshi Shah',
+      alternateName: AUTHOR_NAME,
       url: absoluteUrl('/'),
     },
     ...(article.tag ? { articleSection: article.tag } : {}),
