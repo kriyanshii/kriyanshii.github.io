@@ -5,32 +5,16 @@ tag: Life
 description: welcome to my portfolio
 ---
 
-## 🌿 About Me
+## hi, I'm Kriyanshi
 
-I work at the **Space Applications Center, ISRO**,  
-where I contribute to a **Golang-based scheduler** —  
-a system with a clean web interface and orchestration logic,  
-built as an *alternative to Airflow*.
+I write Go, and then I try to break it.
 
-Alongside this, I work on **interactive computing environments** —  
-systems that let researchers explore data, run experiments,  
-and turn complex analyses into shareable, reproducible notebooks.
+My first real job was at ISRO's Space Applications Centre, turning raw data from the INSAT-3DS weather satellite into images forecasters use. The pipeline needed a queue, so I built one, and that work became my first big contribution to [Dagu](https://github.com/dagucloud/dagu), an open-source workflow engine. I've since merged 29 PRs there, plus a few in Ray, Temporal and Dragonfly.
 
-My focus is on **bridging infrastructure and experience** —  
-making computation feel *alive*, *collaborative*, and *approachable*.
+Now I build [Fuss](https://github.com/kriyanshii/fuss). It sits between the nodes of a distributed database, quietly cuts their connections, kills a few of them, and records every read and write. Then it checks the history for one thing: did the system ever tell a client something that wasn't true? More often than you'd hope, the answer is yes. This blog is mostly those stories.
 
----
+Off the keyboard, I play the flute, plant trees I've learned to name, bake on weekends, and read essays and quiet books.
 
-Beyond code, I’m drawn to slower, grounding things:
+I like systems that keep their promises, and I like finding out when they don't. Come break things with me.
 
-- 🎶 Playing the flute  
-- 🌳 Identifying and planting trees  
-- 🍰 Baking cupcakes and cakes on weekends  
-- 📚 Reading essays and quiet books  
-
----
-
-*I like building things that feel thoughtful and precise —*  
-*systems that do their job, beautifully.*
-
-**→ Let’s build something lasting.**
+[GitHub](https://github.com/kriyanshii) · [X](https://x.com/kriyanshii)
