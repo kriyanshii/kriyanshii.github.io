@@ -39,7 +39,7 @@ export function Opensource() {
     <div className={`${PAGE_CONTAINER} pb-24`}>
       <PageSeo
         title="Open Source"
-        description="Merged pull requests across Dragonfly, Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
+        description="Merged pull requests across Hatchet, Dragonfly, Temporal, Grafana k6, Dagu, Argo Workflows, and Ray."
         canonical={`${SITE_URL}/opensource`}
         ogImage={DEFAULT_OG_IMAGE}
       />

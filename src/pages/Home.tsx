@@ -143,7 +143,7 @@ export function Home() {
                 rel="noopener noreferrer"
                 className="text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-blue-700 hover:decoration-blue-600 dark:text-gray-100 dark:decoration-gray-600 dark:hover:text-blue-300"
               >
-                40 merged pull requests
+                42 merged pull requests
               </a>{' '}
               as author, plus 4 co-authored with the Dagu maintainer, across workflow and
               distributed-systems projects.

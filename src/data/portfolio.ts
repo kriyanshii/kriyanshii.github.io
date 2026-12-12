@@ -31,8 +31,9 @@ export const openSourceSummaryItems: OpensourceSummaryItem[] = [
   },
   {
     project: 'Temporal',
-    count: '3 merged PRs',
-    detail: 'worker-controller Helm chart: values.schema.json generation and CI validation.',
+    count: '4 merged PRs',
+    detail:
+      'worker-controller: Kubernetes ServiceAccount token auth, plus Helm chart values.schema.json generation and CI validation.',
     href: 'https://github.com/temporalio/temporal-worker-controller/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged',
   },
   {
@@ -40,6 +41,12 @@ export const openSourceSummaryItems: OpensourceSummaryItem[] = [
     count: '1 merged PR',
     detail: 'StatefulSet podManagementPolicy on dragonfly-operator.',
     href: 'https://github.com/dragonflydb/dragonfly-operator/pull/607',
+  },
+  {
+    project: 'Hatchet',
+    count: '1 merged PR',
+    detail: 'Go SDK: fixed a data race between durable eviction and wait completion.',
+    href: 'https://github.com/hatchet-dev/hatchet/pull/5627',
   },
 ];
 
@@ -80,10 +87,10 @@ export const workItems: ProjectItem[] = [
     description: '',
     isNew: true,
     bulletPoints: [
-      'Open source: 40 merged PRs as author, plus 4 co-authored with the Dagu maintainer, across workflow and distributed-systems projects. [Full list](https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged).',
+      'Open source: 42 merged PRs as author, plus 4 co-authored with the Dagu maintainer, across workflow and distributed-systems projects. [Full list](https://github.com/pulls?q=is%3Apr+author%3Akriyanshii+is%3Amerged).',
       'Dagu (top contributor, 29 merged as author and 4 co-authored): production-grade Helm chart; queueing with global capacity controls for thousands of concurrent DAGs, including a fix for queue capacity on retry; queue override/clear; enqueue-from-spec API; step-level timeouts; retry with downstream steps; ps/ls/rm CLI with history purge; status-based search/filtering with real-time updates.',
       'Ray (4 merged PRs, shipped in Ray 2.54.0): fixed an actor-handle kill crash, dual task error handling, and a Grafana metric.',
-      'Temporal worker-controller (3 merged PRs): Helm chart values.schema.json validation and CI improvements.',
+      'Temporal worker-controller (4 merged PRs): Kubernetes ServiceAccount token auth for the controller and workers, plus Helm chart values.schema.json validation and CI improvements.',
       'Products: [Serene](https://sereneworkspace.xyz), a focus-desk web app with tasks, notes and Pro billing, built solo, with 66 users and no marketing; also Recite and Android Skill Router.',
       'Speaker: "[Escaping Cron Hell: Building and Contributing to Dagu](https://fossunited.org/c/indiafoss/2026/cfp/8ne6l7qetc)" at IndiaFOSS 2026.',
     ],
@@ -282,6 +289,18 @@ export const talkItems: TalkItem[] = [
 
 export const opensourceHighlights: OpensourceHighlight[] = [
   {
+    project: 'Hatchet',
+    summary: 'hatchet-dev/hatchet.',
+    bullets: [
+      {
+        status: 'merged',
+        prs: [{ label: '#5627', href: 'https://github.com/hatchet-dev/hatchet/pull/5627' }],
+        text: 'fix a race in Go SDK durable eviction by snapshotting wait state under the record lock (Dec 2026)',
+      },
+    ],
+    links: [],
+  },
+  {
     project: 'Dragonfly',
     summary: 'dragonflydb/dragonfly-operator.',
     bullets: [
@@ -297,6 +316,16 @@ export const opensourceHighlights: OpensourceHighlight[] = [
     project: 'Temporal',
     summary: 'temporalio/helm-charts and temporalio/temporal-worker-controller.',
     bullets: [
+      {
+        status: 'merged',
+        prs: [
+          {
+            label: 'worker-controller #706',
+            href: 'https://github.com/temporalio/temporal-worker-controller/pull/706',
+          },
+        ],
+        text: 'authenticate with rotating Kubernetes ServiceAccount tokens instead of long-lived Secrets (Dec 2026)',
+      },
       {
         status: 'merged',
         prs: [{ label: 'helm-charts #976', href: 'https://github.com/temporalio/helm-charts/pull/976' }],
