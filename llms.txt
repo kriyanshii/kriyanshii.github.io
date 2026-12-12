@@ -2,7 +2,7 @@
 
 > Independent software engineer building backend and platform systems. Previously at Matrix Business, Cloudraft and ISRO's Space Applications Centre. Open-source contributor to Dagu, Ray, Temporal and Dragonfly. Open to backend, Go and platform roles. Also published as Kriyanshi.
 
-Current open-source counts, as of November 2026: 40 merged pull requests as author, plus 4 co-authored with the Dagu maintainer. Dagu 33 (29 as author and 4 co-authored), Ray 4 (shipped in Ray 2.54.0), Temporal worker-controller 3, Dragonfly operator 1. The January 2026 post "Open Source Contributions to Dagu" reports 20 merged pull requests and is a snapshot of that date, not the current total.
+Current open-source counts, as of December 2026: 42 merged pull requests as author, plus 4 co-authored with the Dagu maintainer. Dagu 33 (29 as author and 4 co-authored), Ray 4 (shipped in Ray 2.54.0), Temporal worker-controller 4, Hatchet 1, Dragonfly operator 1. The January 2026 post "Open Source Contributions to Dagu" reports 20 merged pull requests and is a snapshot of that date, not the current total.
 
 ## Canonical pages
 
@@ -15,7 +15,7 @@ Current open-source counts, as of November 2026: 40 merged pull requests as auth
 
 ## Writing
 
-- [Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)](https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie): 2026-11-30. Failure modes found while building fuss, a zero-root L4 chaos runner, against etcd, rqlite, hraftd and nats-server.
+- [Three Ways Your Chaos Tests Lie to You in CI (And How to Catch Them)](https://kriyanshii.github.io/blog/three-ways-chaos-tests-lie): 2026-12-12. Three ways a chaos harness can fake green or red CI results, found while testing fuss against etcd, rqlite, hraftd and nats-server.
 - [How we built enqueue, retry, and dedup in a Go DAG scheduler](https://kriyanshii.github.io/blog/enqueue-retry-dedup): 2026-08-12. Capacity-aware queues, exit-code retries and reproducible runs in Dagu.
 - [From "Play My Workout Playlist" to a Real Android Tap Plan](https://kriyanshii.github.io/blog/android-skill-router): 2026-06-16. A 3B on-device model that turns phone requests into replayable UI automation.
 - [What Air-Gapped Systems Taught Me About Software Supply-Chain Trust](https://kriyanshii.github.io/blog/airgapped-supply-chain-trust): 2026-05-20. JupyterHub environments at ISRO, source builds and reproducible scientific computing.
