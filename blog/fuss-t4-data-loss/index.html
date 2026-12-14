@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too. | Kriyanshi</title>
+    <meta name="description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
+    <link rel="canonical" href="https://kriyanshii.github.io/blog/fuss-t4-data-loss" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kriyanshii.github.io/blog/fuss-t4-data-loss" />
+    <meta property="og:title" content="Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too." />
+    <meta property="og:description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too." />
+    <meta name="twitter:description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
+    <meta name="twitter:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss.png" />
+    <meta property="article:published_time" content="2026-12-14" />
+    <meta property="article:section" content="Tech" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.","description":"How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model.","url":"https://kriyanshii.github.io/blog/fuss-t4-data-loss","datePublished":"2026-12-14","dateModified":"2026-12-14","image":"https://kriyanshii.github.io/og/fuss-t4-data-loss.png","author":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"publisher":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/fuss-t4-data-loss"}}</script>
+<meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" sizes="32x32" href="/assets/favicon-Te9WZvHs.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>document.documentElement.classList.add('js')</script>
+    <style>html.js #crawler-content { display: none !important; }</style>
+    
+    
+    
+    <meta name="google-site-verification" content="xRYcch1tGExtKJMCGLdwjBZrg-u9u1kOQQ1ZdmRIHmQ" />
+    
+
+    
+    
+    
+    
+
+    
+    
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="6487df11-3901-40bc-bbfd-f93f7cfcb4a3"></script>
+    <script type="module" crossorigin src="/assets/index-C0JSw6lt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BOiX0ArN.css">
+    <style>
+      .static-blog { max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: system-ui, sans-serif; line-height: 1.7; color: #374151; }
+      .static-blog h1 { font-size: 1.875rem; font-weight: 500; margin-bottom: 1.5rem; color: #111827; }
+      .static-blog h2 { font-size: 1.25rem; font-weight: 500; margin: 2rem 0 1rem; color: #111827; }
+      .static-blog p { margin-bottom: 1.25rem; }
+      .static-blog a { color: #2563eb; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(147, 197, 253, 0.8); text-underline-offset: 3px; }
+      .static-blog figcaption { font-size: 0.875rem; color: #6b7280; margin: 0.5rem 0 1.5rem; font-style: italic; }
+      .static-blog .mermaid-figure { margin: 1.5rem 0; padding: 1rem; background: #f9fafb; border-radius: 0.5rem; }
+      .static-blog .mermaid-diagram { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <main id="crawler-content" class="static-blog">
+        
+        <article>
+          <h1>Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.</h1>
+          <p><time datetime="2026-12-14">2026-12-14</time> · Tech</p>
+          <p>I wiped a leader’s disk in the middle of a workload. A few seconds later, the healthy followers deleted writes they had already acknowledged. The whole cluster rolled back.</p>
+<p>The target was <a href="https://github.com/t4db/t4">t4</a>, an etcd v3-compatible key-value store that keeps its data in S3. It is well built and has a TLA+ spec for its leader election. The bug was there anyway. I filed it as <a href="https://github.com/t4db/t4/issues/484">t4#484</a>. The maintainer, makhov, fixed it in <a href="https://github.com/t4db/t4/pull/487">PR #487</a>, and the fix closed the same hole in the TLA+ model.</p>
+<p>I found it using <a href="https://github.com/kriyanshii/fuss">fuss</a>, a black-box fault-injection and linearizability tester I built for Go binaries. Here’s how it happened.</p>
+<h2>How t4 picks a leader</h2>
+<p>t4 doesn’t use Raft. Nodes compete for a lock object in S3. The leader streams WAL entries to followers. A write is acknowledged once a follower has it in its WAL. The upload to S3 happens later, in the background.</p>
+<p>The lock also stores a fence: a number that marks how far the acknowledged writes go. Whoever holds the lock is supposed to hold every write up to that fence.</p>
+<h2>What the test found</h2>
+<p>Three of five seeds came back <code>NONLINEARIZABLE</code>. Across those five runs, clients received acknowledgments for 598 writes. On seed 2, the restarted node served an empty read for a key that already had acknowledged writes.</p>
+<p>The followers had the missing writes in their WALs. When they accepted the older state from the new leader, the cluster lost its last copies.</p>
+<h2>The fix</h2>
+<p><code>writeAtomic</code> now refuses any lock write that lowers the fence. Both <code>TryAcquire</code> and <code>TakeOver</code> go through it. My report found the <code>TryAcquire</code> hole. The maintainer found the same hole in <code>TakeOver</code>.</p>
+<p>A wiped node can still rejoin, but as a follower. It waits for a node that has the missing writes to take over.</p>
+<h2>Why the TLA+ spec didn’t catch it</h2>
+<p>The spec had the same hole as the code. It checked the fence when a node took the lock from another node. It didn’t check it when a node took back its own lock.</p>
+<p>The fix closed it in the model too. <code>mayWrite</code> now requires every lock write to cover the fence, and a new invariant, <code>FenceNeverRegresses</code>, says the fence on the lock can never go down. Per the PR, the old model breaks that invariant in 216 transitions, with #484 as the counterexample.</p>
+<p>A spec protects the rules you wrote down. “A node restarts with an empty disk under the same ID” wasn’t one of them.</p>
+<h2>Two notes on the test</h2>
+<ol>
+<li>One key hides rollbacks. With <code>keyspace: 1</code>, any new <code>put</code> after the restart overwrites the rolled-back value before a read can see it. That’s why 2 of 5 seeds passed, and why replaying the failing bundle matched only 6 of 10 times. Next run uses more keys.</li>
+<li>Timeouts aren’t failures. When a write times out mid-fault, Fuss records it as unknown, not failed. Otherwise Porcupine would flag writes that did commit right before the kill.</li>
+</ol>
+<p>Because replay matched 6/10, this one is not in the Fuss Trophy Case. The rule there is 10 out of 10 matching replays. The code trace held up line for line. The replay didn’t, yet.</p>
+<h2>Try it</h2>
+<p><a href="https://github.com/kriyanshii/fuss">fuss on GitHub</a>:</p>
+<pre><code class="language-sh">go install github.com/kriyanshii/fuss@v1.0.0
+</code></pre>
+<p>Fuss also found:</p>
+<ul>
+<li><a href="https://github.com/IceFireDB/IceFireDB/issues/1082">IceFireDB#1082</a>: acknowledged writes lost after a power cut because of a missing parent-directory fsync. 5/5 seeds, 10/10 replays.</li>
+<li><a href="https://github.com/netsy-dev/netsy/issues/12">netsy#12</a>: follower heartbeats failed with HTTP 404 after a partition and a kill, because the election overwrote the peer address. Fixed in netsy v1.2.0.</li>
+</ul>
+<p>If you maintain a Go distributed system, I’d love to point Fuss at it.</p>
+
+        </article>
+        <p><a href="https://kriyanshii.github.io/blog/fuss-t4-data-loss">Open interactive version</a></p>
+      </main>
+    <script>document.getElementById('crawler-content')?.remove()</script>
+    <div id="root"></div>
+    <script>
+      (function (l) {
+        if (l.search && l.search.startsWith('?/')) {
+          var decoded = l.search
+            .slice(2)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, '/' + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
+  </body>
+</html>
