@@ -3,25 +3,25 @@
   <head>
     <meta charset="UTF-8" />
 
-    <title>Your Go server called fsync, returned 200 OK, and still lost the write | Kriyanshi</title>
+    <title>I got a 200 OK, cut the power, and lost the write | Kriyanshi</title>
     <meta name="description" content="How Fuss exposed missing parent directory syncs in VaultS3, Dagu, IceFireDB, and OpenBao, and where to call fsync in Go." />
     <link rel="canonical" href="https://kriyanshii.github.io/blog/go-fsync-data-loss" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Kriyanshi" />
     <meta property="og:url" content="https://kriyanshii.github.io/blog/go-fsync-data-loss" />
-    <meta property="og:title" content="Your Go server called fsync, returned 200 OK, and still lost the write" />
+    <meta property="og:title" content="I got a 200 OK, cut the power, and lost the write" />
     <meta property="og:description" content="How Fuss exposed missing parent directory syncs in VaultS3, Dagu, IceFireDB, and OpenBao, and where to call fsync in Go." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://kriyanshii.github.io/og/go-fsync-data-loss.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Your Go server called fsync, returned 200 OK, and still lost the write" />
+    <meta name="twitter:title" content="I got a 200 OK, cut the power, and lost the write" />
     <meta name="twitter:description" content="How Fuss exposed missing parent directory syncs in VaultS3, Dagu, IceFireDB, and OpenBao, and where to call fsync in Go." />
     <meta name="twitter:image" content="https://kriyanshii.github.io/og/go-fsync-data-loss.png" />
     
     <meta name="author" content="Kriyanshi" />
     <meta property="article:published_time" content="2026-12-21" />
     <meta property="article:section" content="Tech" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Your Go server called fsync, returned 200 OK, and still lost the write","description":"How Fuss exposed missing parent directory syncs in VaultS3, Dagu, IceFireDB, and OpenBao, and where to call fsync in Go.","url":"https://kriyanshii.github.io/blog/go-fsync-data-loss","datePublished":"2026-12-21","dateModified":"2026-12-21","image":"https://kriyanshii.github.io/og/go-fsync-data-loss.png","author":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"publisher":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/go-fsync-data-loss"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"I got a 200 OK, cut the power, and lost the write","description":"How Fuss exposed missing parent directory syncs in VaultS3, Dagu, IceFireDB, and OpenBao, and where to call fsync in Go.","url":"https://kriyanshii.github.io/blog/go-fsync-data-loss","datePublished":"2026-12-21","dateModified":"2026-12-21","image":"https://kriyanshii.github.io/og/go-fsync-data-loss.png","author":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"publisher":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/go-fsync-data-loss"}}</script>
 <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" sizes="32x32" href="/assets/favicon-Te9WZvHs.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,7 +41,7 @@
     
     
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6487df11-3901-40bc-bbfd-f93f7cfcb4a3"></script>
-    <script type="module" crossorigin src="/assets/index-5FV5FxlD.js"></script>
+    <script type="module" crossorigin src="/assets/index-x7Rs9Bwm.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-BOiX0ArN.css">
     <style>
       .static-blog { max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: system-ui, sans-serif; line-height: 1.7; color: #374151; }
@@ -58,91 +58,92 @@
     <main id="crawler-content" class="static-blog">
         
         <article>
-          <h1>Your Go server called fsync, returned 200 OK, and still lost the write</h1>
+          <h1>I got a 200 OK, cut the power, and lost the write</h1>
           <p><time datetime="2026-12-21">2026-12-21</time> · Tech</p>
-          <p>I got a <code>200 OK</code> back from VaultS3, simulated a power cut, then asked for the same object. I got a <code>404</code>. The number that made me stop was <code>dropped_bytes=0</code>. The server had done the things I’d look for in a Go code review, including calling <code>f.Sync()</code> and syncing the directory after a rename. It had also called <code>os.MkdirAll</code> a few lines earlier. That’s where the trail led. I found the same gap in four Go servers using <a href="https://github.com/kriyanshii/fuss">Fuss</a>. As of December 21, three have upstream fixes.</p>
-<h2>What did the server actually sync?</h2>
-<p>Think of a notebook with a table of contents. You can finish writing a page and still forget to put it in the index. On Linux, a directory is an index that maps names to files and other directories. Syncing a file flushes its contents and metadata, but the <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux fsync manual</a> gives the entry in its parent directory a separate guarantee. To make that entry durable, sync the parent.</p>
-<p>Now suppose a customer uploads the first object under a new prefix. The bucket already exists. Your server calls <code>os.MkdirAll</code> to create two folders.</p>
-<figure class="mermaid-figure"><img src="/diagrams/go-fsync-data-loss/0.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p><em>Figure: If the bucket loses the name <code>dir1</code>, the entire path below it becomes unreachable.</em></p>
-<p>VaultS3 synced only the file and its immediate parent. That also explains why a test that overwrites the same file in an old directory can pass for years.</p>
-<p>A hard VM reset or a power failure can expose this gap. If a Kubernetes node dies, you might first notice it when a StatefulSet pod mounts the volume on another node. An orderly reschedule alone doesn’t simulate power loss.</p>
-<h2>How I cut the power without rebooting anything</h2>
-<p>Killing a server with <code>SIGKILL</code> leaves the kernel alive. It can happily flush the server’s pending writes after the process is gone.</p>
-<p>Fuss is a single Go binary that runs the unmodified server with its data directory on <a href="https://github.com/kriyanshii/fuss/blob/main/internal/crashfs/README.md">crashfs</a>, a user-space FUSE filesystem. On Linux with access to <code>/dev/fuse</code> and <code>fusermount3</code>, I can run it without root or a VM.</p>
-<p>By default, crashfs tracks pending file changes and directory operations separately. On <code>power_cut</code>, Fuss stops the server, rolls back changes that haven’t been made durable, then restarts it. The counters <code>dropped_files</code> and <code>dropped_dir_ops</code> tell me what rolled back. Reading back the acknowledged writes tells me what the customer lost.</p>
-<figure class="mermaid-figure"><img src="/diagrams/go-fsync-data-loss/1.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p><em>Figure: Fuss simulates a power cut between the successful upload and the read.</em></p>
-<p>I ran <a href="https://github.com/kriyanshii/fuss/tree/main/examples/vaults3">three VaultS3 scenarios</a> to isolate the failure.</p>
+          <p>VaultS3 already had a function called <code>syncDir</code>. That’s my favourite detail about this bug.</p>
+<p>I’ve been building <a href="https://github.com/kriyanshii/fuss">Fuss</a>, a tool for testing what servers remember after a crash. VaultS3 gave me a particularly good test case. Its docs said that once a PUT returned HTTP 200, the object would survive a power loss. So I uploaded some objects, simulated a power cut, and tried to read them back.</p>
+<p>I got a <code>404 NoSuchKey</code> for an object the server had just accepted.</p>
+<p>Here are two numbers from the run where I cut power to both the object store and its metadata database.</p>
+<pre><code class="language-text">dropped_bytes=0
+dropped_dir_ops=47
+</code></pre>
+<p>How do you lose an object without losing a single byte?</p>
+<h2>The missing fsync</h2>
+<p>If you’d asked me to review the code, I’d have started with <code>writeFileAtomic</code>. It writes a temporary file, syncs it, renames it into place, and calls <code>syncDir</code> on the directory containing the new file.</p>
+<p>I’d have been happy with that last line. It’s easy to forget.</p>
+<p>The trouble starts a little earlier, when <code>PutObject</code> calls <code>os.MkdirAll</code>. Say the bucket already exists and I’m the first person to upload a file under <code>dir1/dir2/</code>.</p>
+<figure class="mermaid-figure"><img src="/diagrams/go-fsync-data-loss/0.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p>On Linux, <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">syncing a file</a> doesn’t guarantee that its name has made it to disk. That name lives in the parent directory. The same rule applies to the name of a directory.</p>
+<p>VaultS3 synced the bottom two nodes of that tree. If the bucket forgets about <code>dir1</code>, good luck opening <code>report.csv</code>.</p>
+<h2>Where did those 47 operations go?</h2>
+<p>VaultS3 keeps the objects and their metadata in separate places. That gave me a way to narrow this down. I could cut power to one and leave the other alone.</p>
+<p>I did that with <a href="https://github.com/kriyanshii/fuss/blob/main/internal/crashfs/README.md">crashfs</a>, a user-space FUSE filesystem in Fuss. I point the unmodified server at a directory on that filesystem. When I trigger a <code>power_cut</code>, Fuss stops the server, rolls back unsynced changes, and starts it again. Just killing the process would leave the kernel free to finish writing everything out.</p>
+<figure class="mermaid-figure"><img src="/diagrams/go-fsync-data-loss/1.svg" alt="Diagram" class="mermaid-diagram" loading="lazy" /></figure><p>Here’s what happened when I ran the <a href="https://github.com/kriyanshii/fuss/tree/main/examples/vaults3">three scenarios</a> with the same seed.</p>
 <table>
 <thead>
 <tr>
-<th>What I put on crashfs</th>
-<th style="text-align:right">Directory operations dropped</th>
-<th>What survived the cut</th>
+<th>Where I simulated power loss</th>
+<th style="text-align:right">Directory operations rolled back</th>
+<th>What I found after restart</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Metadata only</td>
 <td style="text-align:right">2</td>
-<td>The object files survived. The index was empty.</td>
+<td>The index was empty. The object files were still there.</td>
 </tr>
 <tr>
 <td>Object data only</td>
 <td style="text-align:right">45</td>
-<td>The index still listed 11 objects. A GET returned <code>404 NoSuchKey</code>.</td>
+<td>The index listed 11 objects. Fetching one returned <code>404 NoSuchKey</code>.</td>
 </tr>
 <tr>
 <td>Both</td>
 <td style="text-align:right">47</td>
-<td>The pre-cut keys were gone from both places.</td>
+<td>The keys were gone from the index and the data tree.</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>0 bytes dropped. 47 directory operations rolled back.</strong> With both metadata and object data on crashfs, the acknowledged objects were gone.</p>
-</blockquote>
-<p>All three runs dropped zero bytes. After the VaultS3 fix, I replayed each scenario’s saved failure 10 times, then ran five fresh power cuts per scenario. Across the three scenarios, <strong>all 30 replays and all 15 fresh cuts passed</strong>. Every fresh cut recorded <code>dropped_dir_ops=0</code>.</p>
-<p>Dagu shows why I also check what came back. Its fix synced the directories for runs, attempts, and queues, plus the entry for the initial <code>status.jsonl</code>. Even though crashfs still rolled back hundreds of directory operations per cut, I could look up every acknowledged run ID after restart.</p>
-<p>For servers that don’t speak key-value, <code>check.kind: invariants</code> lets me say what must <em>always</em> hold and what I need to see <em>sometimes</em>. If I require a fault to land during a write and it never does, Fuss reports <code>UNMET_SOMETIMES</code>. I can also model different node types with <code>topology.roles</code>, opt into <code>torn_writes</code>, and inspect a failure bundle through <code>triage.json</code> or the human-readable <code>fuss explain</code> report.</p>
-<h2>Four servers, four ways to lose a name</h2>
+<p>Two plus 45 accounted for all 47. The metadata side had its own version of the bug. VaultS3 created a directory and opened a new <code>vaults3.db</code> inside it without syncing the directory containing that new name.</p>
+<p>After the fix, I replayed each saved failure 10 times and ran five fresh power cuts per scenario. <strong>All 30 replays and all 15 fresh cuts passed.</strong> Each fresh cut dropped zero directory operations.</p>
+<h2>Where else I found this</h2>
 <p><img src="/images/fuss-github-issues.png" alt="GitHub activity showing closed issues for Dagu, VaultS3, t4, and IceFireDB and an open issue for OpenBao"></p>
-<p><em>Figure: Of the four reports in this article, Dagu, VaultS3, and IceFireDB had upstream fixes by December 21. OpenBao’s issue was still open.</em></p>
-<p>Here’s what each server did after restart. The <a href="https://github.com/kriyanshii/fuss/blob/main/docs/benchmarks.md">test results</a> include the versions and scenarios.</p>
+<p><em>Figure: By December 21, Dagu, VaultS3, and IceFireDB had fixed the bugs I reported. The OpenBao report was still open.</em></p>
+<p>The same mistake showed up in four Go servers. What disappeared depended on what each one had just created.</p>
 <table>
 <thead>
 <tr>
-<th>Server and report</th>
-<th>What went missing</th>
-<th>Upstream status on December 21</th>
+<th>Report</th>
+<th>What I saw after restart</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="https://github.com/IceFireDB/IceFireDB/issues/1082">IceFireDB #1082</a></td>
-<td>New Raft storage entries disappeared. Reads contradicted acknowledged writes.</td>
-<td><a href="https://github.com/IceFireDB/IceFireDB/pull/1083">PR #1083</a> merged December 14. All 10 replays passed.</td>
+<td>New Raft storage entries vanished. Reads contradicted acknowledged writes.</td>
+<td><a href="https://github.com/IceFireDB/IceFireDB/pull/1083">PR #1083</a> merged December 14</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dagucloud/dagu/issues/5168">Dagu #5168</a></td>
-<td>In one run, Dagu accepted 55 workflow runs and lost 27.</td>
-<td><a href="https://github.com/dagucloud/dagu/pull/5172">PR #5172</a> merged December 18. No acknowledged runs went missing in the warm or cold replays.</td>
+<td>Of 55 workflow runs Dagu had accepted, 27 were missing.</td>
+<td><a href="https://github.com/dagucloud/dagu/pull/5172">PR #5172</a> merged December 18</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Kodiqa-Solutions/VaultS3/issues/66">VaultS3 #66</a></td>
-<td>New entries for <code>vaults3.db</code> and nested object directories disappeared.</td>
-<td>Fixed in <a href="https://github.com/Kodiqa-Solutions/VaultS3/releases/tag/v5.0.18">v5.0.18</a> on December 20. All three scenarios passed 10 replays and five fresh cuts each.</td>
+<td>An object I’d uploaded successfully returned a 404.</td>
+<td><a href="https://github.com/Kodiqa-Solutions/VaultS3/releases/tag/v5.0.18">v5.0.18</a> released December 20</td>
 </tr>
 <tr>
 <td><a href="https://github.com/openbao/openbao/issues/4690">OpenBao #4690</a></td>
-<td>After a successful <code>bao operator init</code>, the cluster came back reporting <code>initialized: false</code>.</td>
-<td><a href="https://github.com/openbao/openbao/pull/4696">PR #4696</a> open. My local patch passed the power-cut matrix.</td>
+<td>A cluster I’d initialized with <code>bao operator init</code> came back reporting <code>initialized: false</code>.</td>
+<td><a href="https://github.com/openbao/openbao/pull/4696">PR #4696</a> open</td>
 </tr>
 </tbody>
 </table>
-<p>OpenBao lost five directory operations per node and zero files according to crashfs. Missing parent syncs during Raft bootstrap and snapshot directory creation were enough to make an initialized cluster look brand new.</p>
-<h2>The ten-line Go helper and where to call it</h2>
-<p>Here’s the Linux helper. It uses only the standard library’s <code>os</code> package.</p>
+<p>Dagu is why I wouldn’t turn <code>dropped_dir_ops=0</code> into a pass condition. The fix synced the directories for runs, attempts, and queues, along with the entry for the first <code>status.jsonl</code> file. My <a href="https://github.com/kriyanshii/fuss/blob/main/docs/benchmarks.md">post-fix tests</a> still dropped hundreds of directory operations per cut. This time, though, I could look up every run ID Dagu had given me.</p>
+<h2>The fix</h2>
+<p>Here’s the Go helper I’d use on Linux. It only needs the <code>os</code> package.</p>
 <pre><code class="language-go">func syncDir(path string) error {
     d, err := os.Open(path)
     if err != nil {
@@ -155,17 +156,21 @@
     return d.Close()
 }
 </code></pre>
-<p>The part I’d spend time on in review is where it gets called. For the upload above, start from a bucket that’s already durable.</p>
+<p>For that first upload, I’d work down the tree from the already durable bucket.</p>
 <ol>
-<li>Create <code>dir1</code>, then call <code>syncDir(bucket)</code>. Create <code>dir2</code>, then call <code>syncDir(dir1)</code>. If you use <code>os.MkdirAll</code>, account for every new component it might have created.</li>
-<li>Create a temporary file <strong>inside <code>dir2</code></strong>. Write the contents, call <code>f.Sync()</code>, then <code>f.Close()</code>.</li>
-<li>Call <code>os.Rename(tmp, dst)</code>, then <code>syncDir(dir2)</code>. Only now return <code>200 OK</code>.</li>
+<li>Create <code>dir1</code>. Sync <code>bucket</code>.</li>
+<li>Create <code>dir2</code>. Sync <code>dir1</code>.</li>
+<li>Write a temporary file inside <code>dir2</code>. Call <code>f.Sync()</code>, then <code>f.Close()</code>.</li>
+<li>Rename it to <code>report.csv</code>. Sync <code>dir2</code>.</li>
 </ol>
-<p>Check every error. If the last sync fails, the file may already be visible. You still can’t promise it will survive a crash. If you support Windows, give directory syncing a platform-specific implementation and test the guarantee there.</p>
-<h2>One thing to check on Monday</h2>
-<p>Run <code>git grep -nE 'os\.(MkdirAll|Rename)\(' -- '*.go'</code> and pick a storage path that ends in a success response.</p>
-<p>Follow the <strong>first write into an empty directory tree</strong>. For every new name, find the line that syncs its parent before the client hears back.</p>
-<p>To try it with <a href="https://github.com/kriyanshii/fuss">Fuss</a>, start with the <a href="https://github.com/kriyanshii/fuss/tree/main/examples/vaults3">VaultS3 setup instructions</a> and <a href="https://github.com/kriyanshii/fuss/blob/main/examples/vaults3/vaults3-powercut.yaml">power-cut YAML</a>. Swap in your server’s startup command, write operation, and recovery check. Then ask for the very first object back.</p>
+<p>Check every error before returning success. That last one is awkward. If the rename succeeds and the directory sync fails, I can open the file and read it right now. I still can’t promise you’ll be able to read it after a reboot.</p>
+<h2>The test I’d add</h2>
+<p>Take a test that writes a file and reads it back. Give it a fresh bucket and a couple of directories that don’t exist yet. Cut power right after the first successful write.</p>
+<p>That’s the case I’d want in my test suite. I could overwrite <code>report.csv</code> a thousand times in a directory I set up yesterday and never exercise the two lines at the top of that tree.</p>
+<p>If you want to try it, here’s the <a href="https://github.com/kriyanshii/fuss/blob/main/examples/vaults3/vaults3-powercut.yaml">VaultS3 power-cut scenario</a>. If you’ve only got a minute, try this in your Go repo.</p>
+<pre><code class="language-sh">git grep -nE 'os\.(MkdirAll|Rename)\(' -- '*.go'
+</code></pre>
+<p>Pick one <code>MkdirAll</code> on the write path. How many directories could that one call create, and which of their parents get synced before you return 200?</p>
 
         </article>
         <p><a href="https://kriyanshii.github.io/blog/go-fsync-data-loss">Open interactive version</a></p>
