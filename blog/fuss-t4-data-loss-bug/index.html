@@ -3,22 +3,32 @@
   <head>
     <meta charset="UTF-8" />
 
-    <title>Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too. | Kriyanshi</title>
-    <meta name="description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
-    <link rel="canonical" href="https://kriyanshii.github.io/blog/fuss-t4-data-loss" />
+    <title>Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.</title>
+    <meta name="description" content="Wiping a t4 leader's disk caused healthy followers to delete acknowledged writes. How fuss v1.0.0 caught t4#484 and closed a gap in its TLA+ spec." />
+    <link rel="canonical" href="https://kriyanshii.github.io/blog/fuss-t4-data-loss-bug" />
     <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://kriyanshii.github.io/blog/fuss-t4-data-loss" />
+    <meta property="og:site_name" content="Kriyanshi" />
+    <meta property="og:url" content="https://kriyanshii.github.io/blog/fuss-t4-data-loss-bug" />
     <meta property="og:title" content="Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too." />
-    <meta property="og:description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
+    <meta property="og:description" content="Wiping a t4 leader's disk caused healthy followers to delete acknowledged writes. How fuss v1.0.0 caught t4#484 and closed a gap in its TLA+ spec." />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss.png" />
+    <meta property="og:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss-bug.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too." />
-    <meta name="twitter:description" content="How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model." />
-    <meta name="twitter:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss.png" />
+    <meta name="twitter:description" content="Wiping a t4 leader's disk caused healthy followers to delete acknowledged writes. How fuss v1.0.0 caught t4#484 and closed a gap in its TLA+ spec." />
+    <meta name="twitter:image" content="https://kriyanshii.github.io/og/fuss-t4-data-loss-bug.png" />
+    
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too." />
+    <meta name="twitter:label1" content="Target" />
+    <meta name="twitter:data1" content="t4#484 · PR #487" />
+    <meta name="twitter:label2" content="Tool" />
+    <meta name="twitter:data2" content="fuss v1.0.0" />
+    <meta name="author" content="Kriyanshi" />
     <meta property="article:published_time" content="2026-12-14" />
     <meta property="article:section" content="Tech" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.","description":"How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model.","url":"https://kriyanshii.github.io/blog/fuss-t4-data-loss","datePublished":"2026-12-14","dateModified":"2026-12-14","image":"https://kriyanshii.github.io/og/fuss-t4-data-loss.png","author":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"publisher":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/fuss-t4-data-loss"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.","description":"Wiping a t4 leader's disk caused healthy followers to delete acknowledged writes. How fuss v1.0.0 caught t4#484 and closed a gap in its TLA+ spec.","url":"https://kriyanshii.github.io/blog/fuss-t4-data-loss-bug","datePublished":"2026-12-14","dateModified":"2026-12-14","image":"https://kriyanshii.github.io/og/fuss-t4-data-loss-bug.png","author":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"publisher":{"@type":"Person","@id":"https://kriyanshii.github.io/#person","name":"Kriyanshi Shah","alternateName":"Kriyanshi","url":"https://kriyanshii.github.io/"},"articleSection":"Tech","mainEntityOfPage":{"@type":"WebPage","@id":"https://kriyanshii.github.io/blog/fuss-t4-data-loss-bug"}}</script>
 <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" sizes="32x32" href="/assets/favicon-Te9WZvHs.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -38,7 +48,7 @@
     
     
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6487df11-3901-40bc-bbfd-f93f7cfcb4a3"></script>
-    <script type="module" crossorigin src="/assets/index-C0JSw6lt.js"></script>
+    <script type="module" crossorigin src="/assets/index-5FV5FxlD.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-BOiX0ArN.css">
     <style>
       .static-blog { max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: system-ui, sans-serif; line-height: 1.7; color: #374151; }
@@ -91,7 +101,7 @@
 <p>If you maintain a Go distributed system, I’d love to point Fuss at it.</p>
 
         </article>
-        <p><a href="https://kriyanshii.github.io/blog/fuss-t4-data-loss">Open interactive version</a></p>
+        <p><a href="https://kriyanshii.github.io/blog/fuss-t4-data-loss-bug">Open interactive version</a></p>
       </main>
     <script>document.getElementById('crawler-content')?.remove()</script>
     <div id="root"></div>
