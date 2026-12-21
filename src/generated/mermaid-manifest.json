@@ -15,6 +15,10 @@
     "/diagrams/enqueue-retry-dedup/0.svg",
     "/diagrams/enqueue-retry-dedup/1.svg"
   ],
+  "go-fsync-data-loss": [
+    "/diagrams/go-fsync-data-loss/0.svg",
+    "/diagrams/go-fsync-data-loss/1.svg"
+  ],
   "interacitve-computing-environments": [
     "/diagrams/interacitve-computing-environments/0.svg"
   ],
