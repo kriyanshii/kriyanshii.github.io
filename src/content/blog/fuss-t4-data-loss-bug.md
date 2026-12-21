@@ -2,7 +2,7 @@
 title: Fuss found a data-loss bug in t4. The fix changed its TLA+ spec too.
 date: 2026-12-14
 tag: Tech
-description: How Fuss caught t4 losing acknowledged writes and why the fix added a new invariant to its TLA+ leader-election model.
+description: "Wiping a t4 leader's disk caused healthy followers to delete acknowledged writes. How fuss v1.0.0 caught t4#484 and closed a gap in its TLA+ spec."
 ---
 
 I wiped a leader's disk in the middle of a workload. A few seconds later, the healthy followers deleted writes they had already acknowledged. The whole cluster rolled back.

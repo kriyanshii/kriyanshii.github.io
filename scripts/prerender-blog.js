@@ -58,12 +58,13 @@ function buildArticleJsonLd(post, url, image) {
   };
 }
 
-function buildHeadMeta({ title, description, canonical, ogType, ogImage, publishedTime, tag, jsonLd }) {
+function buildHeadMeta({ title, description, canonical, ogType, ogImage, publishedTime, tag, jsonLd, fussPreview = false }) {
   return `
-    <title>${escapeHtml(title)} | ${AUTHOR_NAME}</title>
+    <title>${escapeHtml(title)}${fussPreview ? '' : ` | ${AUTHOR_NAME}`}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${canonical}" />
     <meta property="og:type" content="${ogType}" />
+    <meta property="og:site_name" content="${AUTHOR_NAME}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
@@ -73,7 +74,15 @@ function buildHeadMeta({ title, description, canonical, ogType, ogImage, publish
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
     <meta name="twitter:image" content="${ogImage}" />
-    ${publishedTime ? `<meta property="article:published_time" content="${publishedTime}" />` : ''}
+    ${fussPreview ? `
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${escapeHtml(title)}" />
+    <meta name="twitter:label1" content="Target" />
+    <meta name="twitter:data1" content="t4#484 · PR #487" />
+    <meta name="twitter:label2" content="Tool" />
+    <meta name="twitter:data2" content="fuss v1.0.0" />` : ''}
+    ${publishedTime ? `<meta name="author" content="${AUTHOR_NAME}" />\n    <meta property="article:published_time" content="${publishedTime}" />` : ''}
     ${tag ? `<meta property="article:section" content="${escapeHtml(tag)}" />` : ''}
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
 }
@@ -184,6 +193,7 @@ function prerenderBlog() {
       ogImage,
       publishedTime: post.date,
       tag: post.tag,
+      fussPreview: post.slug === 'fuss-t4-data-loss-bug',
       jsonLd: buildArticleJsonLd(post, canonical, ogImage),
     });
 
