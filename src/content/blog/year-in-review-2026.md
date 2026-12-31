@@ -42,9 +42,12 @@ I had the time of my life in Chennai, staying with my best friend, cooking, clea
 
 ₹62 for a movie. Mind you, our cab fare to the theatre was more than that!
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+Oh, and I ate a lot of dosa this year. A *lot*.
+
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:0.75rem">
   <img src="/images/2026/chennai.jpg" alt="A tree-lined street in Chennai" loading="lazy" width="900" height="1200">
   <img src="/images/2026/dosa.jpg" alt="Making dosas at home in Chennai" loading="lazy" width="900" height="1200">
+  <img src="/images/2026/dosa-and-chutneys.png" alt="A plate of dosas with three chutneys" loading="lazy" width="165" height="220" style="width:100%">
 </div>
 
 To my closest friends, thank you for making my stay in Chennai so beautiful. I miss living with you.
