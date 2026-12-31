@@ -1,0 +1,36 @@
+.review-friend {
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px #fff9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-friend .friend-head, .review-friend .striped-tail, .review-friend .friend-eyes {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  .review-friend .friend-head { animation: friend-nod 3s ease-in-out infinite alternate; }
+  .review-friend .striped-tail { transform-origin: right bottom; animation: tail-wave 1.6s ease-in-out infinite alternate; }
+  .review-friend .friend-eyes { animation: friend-blink 5s infinite; }
+}
+
+@keyframes friend-nod { to { transform: rotate(-4deg) translateY(1px); } }
+@keyframes tail-wave { to { transform: rotate(9deg); } }
+@keyframes friend-blink { 0%, 93%, 98%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+.review-panda {
+  margin: 24px auto 0;
+  transform: scaleX(-1);
+}
+
+.review-start { position: relative; }
+
+.review-flower {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+  transform-origin: 24px 17px;
+  filter: drop-shadow(0 0 1px #fff9);
+}

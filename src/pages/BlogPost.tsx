@@ -1,3 +1,4 @@
+import { ReviewFriend } from '../components/ReviewFriends';
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ArrowLeft, ArrowUpRight, X, ZoomIn } from 'lucide-react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -136,6 +137,8 @@ export function BlogPost() {
     return null;
   }
 
+  const isReview = post.slug === 'year-in-review-2026';
+
   return (
     <div className={`${PAGE_CONTAINER} pb-16`}>
       <div className="max-w-2xl">
@@ -179,6 +182,7 @@ export function BlogPost() {
         </h1>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-gray-500 dark:text-gray-400">
+          {isReview && <ReviewFriend />}
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
             {post.tag}
@@ -211,6 +215,7 @@ export function BlogPost() {
           className="post-body"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
+        {isReview && <ReviewFriend panda />}
       </article>
 
       <OpenToWorkNote className="mt-14" />
